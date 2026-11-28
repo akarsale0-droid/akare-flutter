@@ -29,7 +29,7 @@ class AqaratApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
-    title: 'العقارات',
+    title: 'عقارك عنا',
     theme: ThemeData(
       useMaterial3: true,
       scaffoldBackgroundColor: background,
@@ -116,7 +116,7 @@ class _HomePageState extends State<HomePage> {
             style: TextStyle(fontSize: 12, color: Color(0xff758a85)),
           ),
           Text(
-            'العقارات',
+            'عقارك عنا',
             style: TextStyle(fontWeight: FontWeight.w800, color: ink),
           ),
         ],

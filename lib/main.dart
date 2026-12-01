@@ -555,7 +555,7 @@ class _AuthPageState extends State<AuthPage> {
       }
       if (mounted) Navigator.pop(context);
     } catch (e) {
-      setState(() => error = e.toString());
+      setState(() => error = friendlyNetworkError(e));
     } finally {
       if (mounted) setState(() => busy = false);
     }

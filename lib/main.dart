@@ -12,6 +12,20 @@ const background = Color(0xfff6f9f8);
 const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
+String friendlyNetworkError(Object error) {
+  final details = error.toString().toLowerCase();
+  if (details.contains('failed host lookup') ||
+      details.contains('socketexception') ||
+      details.contains('network is unreachable') ||
+      details.contains('connection timed out')) {
+    return 'تعذر الاتصال بخدمة العقارات. تحقق من اتصال الإنترنت، وأوقف VPN أو جرّب شبكة أخرى، ثم اضغط «إعادة المحاولة».';
+  }
+  if (details.contains('401') || details.contains('unauthorized')) {
+    return 'تعذر المصادقة مع خدمة العقارات. تحقق من إعدادات الاتصال ثم أعد المحاولة.';
+  }
+  return 'حدث خطأ مؤقت أثناء تحميل العقارات. تحقق من الاتصال ثم اضغط «إعادة المحاولة».';
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (supabaseUrl.startsWith('https://') && supabaseAnonKey.isNotEmpty) {
@@ -90,7 +104,7 @@ class _HomePageState extends State<HomePage> {
             : (filter == 'rent' ? DealType.rent : DealType.sale),
       );
     } catch (e) {
-      error = e.toString();
+      error = friendlyNetworkError(e);
     }
     if (mounted) setState(() => loading = false);
   }

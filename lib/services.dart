@@ -5,11 +5,22 @@ import 'models.dart';
 
 SupabaseClient get supabase => Supabase.instance.client;
 
-Future<List<Property>> fetchProperties({String? query, DealType? type}) async {
+Future<List<Property>> fetchProperties({
+  String? query,
+  DealType? type,
+  num? minPrice,
+  num? maxPrice,
+  int? minRooms,
+  num? minArea,
+}) async {
   var request = supabase.from('properties').select();
   if (type != null) {
     request = request.eq('type', type == DealType.rent ? 'rent' : 'sale');
   }
+  if (minPrice != null) request = request.gte('price', minPrice);
+  if (maxPrice != null) request = request.lte('price', maxPrice);
+  if (minRooms != null) request = request.gte('rooms', minRooms);
+  if (minArea != null) request = request.gte('area', minArea);
   final rows = await request.order('created_at', ascending: false);
   final normalized = query?.trim().toLowerCase();
   return (rows as List)

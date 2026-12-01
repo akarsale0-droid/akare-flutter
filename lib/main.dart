@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'models.dart';
 import 'services.dart';
@@ -65,6 +66,10 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final search = TextEditingController();
   String? filter;
+  num? minPrice;
+  num? maxPrice;
+  int? minRooms;
+  num? minArea;
   List<Property> properties = const [];
   Profile? profile;
   bool loading = false;
@@ -102,6 +107,10 @@ class _HomePageState extends State<HomePage> {
         type: filter == null
             ? null
             : (filter == 'rent' ? DealType.rent : DealType.sale),
+        minPrice: minPrice,
+        maxPrice: maxPrice,
+        minRooms: minRooms,
+        minArea: minArea,
       );
     } catch (e) {
       error = friendlyNetworkError(e);
@@ -115,6 +124,81 @@ class _HomePageState extends State<HomePage> {
       MaterialPageRoute(builder: (_) => const AuthPage()),
     );
     _loadProfile();
+  }
+
+  Future<void> _openFilters() async {
+    final minPriceController = TextEditingController(
+      text: minPrice?.toString() ?? '',
+    );
+    final maxPriceController = TextEditingController(
+      text: maxPrice?.toString() ?? '',
+    );
+    final roomsController = TextEditingController(
+      text: minRooms?.toString() ?? '',
+    );
+    final areaController = TextEditingController(
+      text: minArea?.toString() ?? '',
+    );
+    final applied = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('فلترة متقدمة'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: minPriceController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'أقل سعر'),
+              ),
+              TextField(
+                controller: maxPriceController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'أعلى سعر'),
+              ),
+              TextField(
+                controller: roomsController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'أقل عدد غرف'),
+              ),
+              TextField(
+                controller: areaController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'أقل مساحة'),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              minPrice = null;
+              maxPrice = null;
+              minRooms = null;
+              minArea = null;
+              Navigator.pop(context, true);
+            },
+            child: const Text('مسح الفلاتر'),
+          ),
+          FilledButton(
+            onPressed: () {
+              minPrice = num.tryParse(minPriceController.text.trim());
+              maxPrice = num.tryParse(maxPriceController.text.trim());
+              minRooms = int.tryParse(roomsController.text.trim());
+              minArea = num.tryParse(areaController.text.trim());
+              Navigator.pop(context, true);
+            },
+            child: const Text('تطبيق'),
+          ),
+        ],
+      ),
+    );
+    minPriceController.dispose();
+    maxPriceController.dispose();
+    roomsController.dispose();
+    areaController.dispose();
+    if (applied == true) _load();
   }
 
   @override
@@ -217,6 +301,21 @@ class _HomePageState extends State<HomePage> {
                   ),
                 )
                 .toList(),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: _openFilters,
+              icon: const Icon(Icons.tune, color: teal),
+              label: Text(
+                minPrice != null ||
+                        maxPrice != null ||
+                        minRooms != null ||
+                        minArea != null
+                    ? 'الفلاتر مفعّلة'
+                    : 'فلترة بالسعر والغرف والمساحة',
+              ),
+            ),
           ),
           const SizedBox(height: 18),
           if (!configured)
@@ -391,6 +490,21 @@ class _PropertyPageState extends State<PropertyPage> {
     }
   }
 
+  Future<void> _contact(String scheme) async {
+    final phone = widget.property.contactPhone?.trim() ?? '';
+    if (phone.isEmpty) {
+      setState(() => message = 'لا يوجد رقم تواصل لهذا العقار.');
+      return;
+    }
+    final digits = phone.replaceAll(RegExp(r'[^0-9+]'), '');
+    final target = scheme == 'whatsapp'
+        ? Uri.parse('https://wa.me/${digits.replaceFirst('+', '')}')
+        : Uri.parse('tel:$digits');
+    if (!await launchUrl(target, mode: LaunchMode.externalApplication)) {
+      setState(() => message = 'تعذر فتح تطبيق التواصل على الجهاز.');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = widget.property;
@@ -454,6 +568,31 @@ class _PropertyPageState extends State<PropertyPage> {
             p.description ?? 'لا يوجد وصف.',
             style: const TextStyle(height: 1.7, color: Color(0xff526864)),
           ),
+          if ((p.contactPhone ?? '').trim().isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: () => _contact('call'),
+                    icon: const Icon(Icons.call_outlined),
+                    label: const Text('اتصال'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: () => _contact('whatsapp'),
+                    icon: const Icon(Icons.chat_outlined),
+                    label: const Text('واتساب'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xff1b9b59),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
           const Divider(height: 32),
           Wrap(
             spacing: 8,
@@ -561,6 +700,26 @@ class _AuthPageState extends State<AuthPage> {
     }
   }
 
+  Future<void> resetPassword() async {
+    final address = email.text.trim();
+    if (address.isEmpty) {
+      setState(() => error = 'اكتب بريدك الإلكتروني أولاً.');
+      return;
+    }
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      await supabase.auth.resetPasswordForEmail(address);
+      setState(() => error = 'تم إرسال رابط استعادة كلمة المرور إلى بريدك.');
+    } catch (e) {
+      setState(() => error = friendlyNetworkError(e));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
@@ -617,6 +776,11 @@ class _AuthPageState extends State<AuthPage> {
                     : 'دخول',
               ),
             ),
+            if (!register)
+              TextButton(
+                onPressed: busy ? null : resetPassword,
+                child: const Text('نسيت كلمة المرور؟ استعادة الحساب'),
+              ),
             TextButton(
               onPressed: () => setState(() => register = !register),
               child: Text(

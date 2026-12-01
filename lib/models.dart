@@ -15,6 +15,12 @@ class Property {
     required this.images,
     required this.sold,
     required this.contactPhone,
+    this.propertyType = 'apartment',
+    this.latitude,
+    this.longitude,
+    this.isFeatured = false,
+    this.oldPrice,
+    this.viewsCount = 0,
     this.createdAt,
   });
 
@@ -29,6 +35,12 @@ class Property {
   final List<String> images;
   final bool sold;
   final String? contactPhone;
+  final String propertyType;
+  final double? latitude;
+  final double? longitude;
+  final bool isFeatured;
+  final num? oldPrice;
+  final int viewsCount;
   final DateTime? createdAt;
 
   factory Property.fromMap(Map<String, dynamic> map) => Property(
@@ -43,6 +55,12 @@ class Property {
     images: List<String>.from(map['images'] as List? ?? const []),
     sold: map['sold'] as bool? ?? false,
     contactPhone: map['contact_phone'] as String?,
+    propertyType: map['property_type'] as String? ?? 'apartment',
+    latitude: (map['latitude'] as num?)?.toDouble(),
+    longitude: (map['longitude'] as num?)?.toDouble(),
+    isFeatured: map['is_featured'] as bool? ?? false,
+    oldPrice: map['old_price'] as num?,
+    viewsCount: (map['views_count'] as num?)?.toInt() ?? 0,
     createdAt: DateTime.tryParse(map['created_at'] as String? ?? ''),
   );
 }

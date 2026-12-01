@@ -23,12 +23,17 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
       area,
       rooms,
       description,
-      phone;
+      phone,
+      oldPrice,
+      latitude,
+      longitude;
   final picker = ImagePicker();
   late List<String> existingImages;
   final selectedFiles = <XFile>[];
   late DealType type;
+  late String propertyType;
   late bool sold;
+  late bool featured;
   bool saving = false;
   String? error;
   bool get editing => widget.property != null;
@@ -44,9 +49,14 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
     rooms = TextEditingController(text: p?.rooms?.toString() ?? '');
     description = TextEditingController(text: p?.description ?? '');
     phone = TextEditingController(text: p?.contactPhone ?? '');
+    oldPrice = TextEditingController(text: p?.oldPrice?.toString() ?? '');
+    latitude = TextEditingController(text: p?.latitude?.toString() ?? '');
+    longitude = TextEditingController(text: p?.longitude?.toString() ?? '');
     existingImages = [...p?.images ?? const []];
     type = p?.type ?? DealType.sale;
+    propertyType = p?.propertyType ?? 'apartment';
     sold = p?.sold ?? false;
+    featured = p?.isFeatured ?? false;
   }
 
   @override
@@ -58,6 +68,9 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
     rooms.dispose();
     description.dispose();
     phone.dispose();
+    oldPrice.dispose();
+    latitude.dispose();
+    longitude.dispose();
     super.dispose();
   }
 
@@ -91,6 +104,11 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
         contactPhone: phone.text,
         images: allImages,
         sold: sold,
+        propertyType: propertyType,
+        latitude: double.tryParse(latitude.text),
+        longitude: double.tryParse(longitude.text),
+        isFeatured: featured,
+        oldPrice: num.tryParse(oldPrice.text),
       );
       if (selectedFiles.isNotEmpty) {
         final uploaded = await uploadPropertyImages(selectedFiles);
@@ -107,6 +125,11 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
           contactPhone: phone.text,
           images: allImages,
           sold: sold,
+          propertyType: propertyType,
+          latitude: double.tryParse(latitude.text),
+          longitude: double.tryParse(longitude.text),
+          isFeatured: featured,
+          oldPrice: num.tryParse(oldPrice.text),
         );
       }
       if (removed.isNotEmpty) await deletePropertyImages(removed);
@@ -185,6 +208,22 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
                 ],
               ),
               const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                initialValue: propertyType,
+                decoration: inputDecoration('نوع العقار'),
+                items: const [
+                  DropdownMenuItem(value: 'apartment', child: Text('شقة')),
+                  DropdownMenuItem(value: 'villa', child: Text('فيلا')),
+                  DropdownMenuItem(value: 'land', child: Text('أرض')),
+                  DropdownMenuItem(value: 'shop', child: Text('محل')),
+                  DropdownMenuItem(value: 'office', child: Text('مكتب')),
+                  DropdownMenuItem(value: 'warehouse', child: Text('مستودع')),
+                  DropdownMenuItem(value: 'other', child: Text('أخرى')),
+                ],
+                onChanged: (v) =>
+                    setState(() => propertyType = v ?? 'apartment'),
+              ),
+              const SizedBox(height: 12),
               Row(
                 children: [
                   Expanded(
@@ -218,6 +257,42 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
                 decoration: inputDecoration('رقم التواصل'),
               ),
               const SizedBox(height: 12),
+              TextFormField(
+                controller: oldPrice,
+                keyboardType: TextInputType.number,
+                decoration: inputDecoration('السعر السابق (اختياري للتخفيض)'),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: latitude,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: inputDecoration('خط العرض'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TextFormField(
+                      controller: longitude,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: inputDecoration('خط الطول'),
+                    ),
+                  ),
+                ],
+              ),
+              SwitchListTile(
+                value: featured,
+                onChanged: (v) => setState(() => featured = v),
+                title: const Text('عقار مميز يظهر في الأعلى'),
+                activeThumbColor: editorTeal,
+                contentPadding: EdgeInsets.zero,
+              ),
               TextFormField(
                 controller: description,
                 minLines: 4,

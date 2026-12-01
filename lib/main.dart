@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -87,6 +88,8 @@ class _HomePageState extends State<HomePage> {
   num? maxPrice;
   int? minRooms;
   num? minArea;
+  String propertyType = 'all';
+  String sort = 'newest';
   List<Property> properties = const [];
   List<Property> newOffers = const [];
   Profile? profile;
@@ -129,6 +132,8 @@ class _HomePageState extends State<HomePage> {
         maxPrice: maxPrice,
         minRooms: minRooms,
         minArea: minArea,
+        propertyType: propertyType,
+        sort: sort,
       );
       await _refreshNotifications();
     } catch (e) {
@@ -237,6 +242,8 @@ class _HomePageState extends State<HomePage> {
     final areaController = TextEditingController(
       text: minArea?.toString() ?? '',
     );
+    var selectedPropertyType = propertyType;
+    var selectedSort = sort;
     final applied = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -245,6 +252,30 @@ class _HomePageState extends State<HomePage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              DropdownButtonFormField<String>(
+                initialValue: selectedPropertyType,
+                decoration: const InputDecoration(labelText: 'نوع العقار'),
+                items: const [
+                  DropdownMenuItem(value: 'all', child: Text('كل الأنواع')),
+                  DropdownMenuItem(value: 'apartment', child: Text('شقة')),
+                  DropdownMenuItem(value: 'villa', child: Text('فيلا')),
+                  DropdownMenuItem(value: 'land', child: Text('أرض')),
+                  DropdownMenuItem(value: 'shop', child: Text('محل')),
+                  DropdownMenuItem(value: 'office', child: Text('مكتب')),
+                  DropdownMenuItem(value: 'warehouse', child: Text('مستودع')),
+                  DropdownMenuItem(value: 'other', child: Text('أخرى')),
+                ],
+                onChanged: (value) => selectedPropertyType = value ?? 'all',
+              ),
+              DropdownButtonFormField<String>(
+                initialValue: selectedSort,
+                decoration: const InputDecoration(labelText: 'ترتيب النتائج'),
+                items: const [
+                  DropdownMenuItem(value: 'newest', child: Text('الأحدث')),
+                  DropdownMenuItem(value: 'cheapest', child: Text('الأرخص')),
+                ],
+                onChanged: (value) => selectedSort = value ?? 'newest',
+              ),
               TextField(
                 controller: minPriceController,
                 keyboardType: TextInputType.number,
@@ -275,6 +306,8 @@ class _HomePageState extends State<HomePage> {
               maxPrice = null;
               minRooms = null;
               minArea = null;
+              propertyType = 'all';
+              sort = 'newest';
               Navigator.pop(context, true);
             },
             child: const Text('مسح الفلاتر'),
@@ -285,6 +318,8 @@ class _HomePageState extends State<HomePage> {
               maxPrice = num.tryParse(maxPriceController.text.trim());
               minRooms = int.tryParse(roomsController.text.trim());
               minArea = num.tryParse(areaController.text.trim());
+              propertyType = selectedPropertyType;
+              sort = selectedSort;
               Navigator.pop(context, true);
             },
             child: const Text('تطبيق'),
@@ -564,6 +599,27 @@ class PropertyCard extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
+                  if (property.oldPrice != null)
+                    Text(
+                      formatPrice(property.oldPrice!),
+                      style: const TextStyle(
+                        color: Color(0xff8b9995),
+                        decoration: TextDecoration.lineThrough,
+                        fontSize: 11,
+                      ),
+                    ),
+                  if (property.sold)
+                    Chip(
+                      visualDensity: VisualDensity.compact,
+                      label: Text(
+                        property.type == DealType.rent ? 'مؤجر' : 'مباع',
+                      ),
+                      labelStyle: const TextStyle(
+                        fontSize: 11,
+                        color: Colors.white,
+                      ),
+                      backgroundColor: const Color(0xff687773),
+                    ),
                   const SizedBox(height: 5),
                   Text(
                     '${property.city ?? 'غير محدد'} • ${property.type == DealType.rent ? 'إيجار' : 'بيع'}',
@@ -636,6 +692,34 @@ class _PropertyPageState extends State<PropertyPage> {
     if (!await launchUrl(target, mode: LaunchMode.externalApplication)) {
       setState(() => message = 'تعذر فتح تطبيق التواصل على الجهاز.');
     }
+  }
+
+  Future<void> _openMap() async {
+    final latitude = widget.property.latitude;
+    final longitude = widget.property.longitude;
+    if (latitude == null || longitude == null) {
+      setState(() => message = 'لم تتم إضافة موقع هذا العقار بعد.');
+      return;
+    }
+    final uri = Uri.parse(
+      'https://www.google.com/maps/search/?api=1&query=$latitude,$longitude',
+    );
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      setState(() => message = 'تعذر فتح الخرائط على الجهاز.');
+    }
+  }
+
+  Future<void> _shareProperty() async {
+    final p = widget.property;
+    final text = [
+      p.title,
+      'السعر: ${formatPrice(p.price)}',
+      'النوع: ${p.propertyType}',
+      if (p.city != null) 'المدينة: ${p.city}',
+      if (p.contactPhone != null) 'التواصل: ${p.contactPhone}',
+      'https://akzpiodzpkerdnccwlhw.supabase.co',
+    ].join('\n');
+    await SharePlus.instance.share(ShareParams(text: text));
   }
 
   @override
@@ -726,6 +810,23 @@ class _PropertyPageState extends State<PropertyPage> {
               ],
             ),
           ],
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: _shareProperty,
+                icon: const Icon(Icons.share_outlined),
+                label: const Text('مشاركة'),
+              ),
+              if (p.latitude != null && p.longitude != null)
+                OutlinedButton.icon(
+                  onPressed: _openMap,
+                  icon: const Icon(Icons.map_outlined),
+                  label: const Text('افتح في الخرائط'),
+                ),
+            ],
+          ),
           const Divider(height: 32),
           Wrap(
             spacing: 8,

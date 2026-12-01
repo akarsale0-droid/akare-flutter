@@ -12,6 +12,10 @@ Future<List<Property>> fetchProperties({
   num? maxPrice,
   int? minRooms,
   num? minArea,
+  String propertyType = 'all',
+  String sort = 'newest',
+  int page = 0,
+  int pageSize = 20,
 }) async {
   var request = supabase.from('properties').select();
   if (type != null) {
@@ -21,7 +25,15 @@ Future<List<Property>> fetchProperties({
   if (maxPrice != null) request = request.lte('price', maxPrice);
   if (minRooms != null) request = request.gte('rooms', minRooms);
   if (minArea != null) request = request.gte('area', minArea);
-  final rows = await request.order('created_at', ascending: false);
+  if (propertyType != 'all') {
+    request = request.eq('property_type', propertyType);
+  }
+  final orderColumn = sort == 'cheapest' ? 'price' : 'created_at';
+  final rows = await request
+      .order('sold', ascending: true)
+      .order('is_featured', ascending: false)
+      .order(orderColumn, ascending: sort == 'cheapest' ? true : false)
+      .range(page * pageSize, (page + 1) * pageSize - 1);
   final normalized = query?.trim().toLowerCase();
   return (rows as List)
       .map((row) => Property.fromMap(Map<String, dynamic>.from(row as Map)))
@@ -142,6 +154,11 @@ Future<String> saveProperty({
   String? contactPhone,
   required List<String> images,
   required bool sold,
+  String propertyType = 'apartment',
+  double? latitude,
+  double? longitude,
+  bool isFeatured = false,
+  num? oldPrice,
 }) async {
   final payload = <String, dynamic>{
     'title': title.trim(),
@@ -158,6 +175,11 @@ Future<String> saveProperty({
         : contactPhone?.trim(),
     'images': images,
     'sold': sold,
+    'property_type': propertyType,
+    'latitude': latitude,
+    'longitude': longitude,
+    'is_featured': isFeatured,
+    'old_price': oldPrice,
   };
 
   if (id != null) {

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -25,6 +26,22 @@ String friendlyNetworkError(Object error) {
     return 'تعذر المصادقة مع خدمة العقارات. تحقق من إعدادات الاتصال ثم أعد المحاولة.';
   }
   return 'حدث خطأ مؤقت أثناء تحميل العقارات. تحقق من الاتصال ثم اضغط «إعادة المحاولة».';
+}
+
+String offerLabel(Property property) {
+  final text = '${property.title} ${property.description ?? ''}'.toLowerCase();
+  if (text.contains('بداعي السفر') || text.contains('للسفر')) {
+    return 'بيع بداعي السفر';
+  }
+  if (text.contains('للضرورة') || text.contains('ضرورة')) return 'للضرورة';
+  if (text.contains('لقطة') ||
+      text.contains('خصم') ||
+      text.contains('تخفيض') ||
+      text.contains('فرصة')) {
+    return 'عقار لقطة';
+  }
+  if (text.contains('مميز') || text.contains('فاخر')) return 'عقار مميز';
+  return 'عرض جديد';
 }
 
 Future<void> main() async {
@@ -71,6 +88,7 @@ class _HomePageState extends State<HomePage> {
   int? minRooms;
   num? minArea;
   List<Property> properties = const [];
+  List<Property> newOffers = const [];
   Profile? profile;
   bool loading = false;
   String error = '';
@@ -112,10 +130,90 @@ class _HomePageState extends State<HomePage> {
         minRooms: minRooms,
         minArea: minArea,
       );
+      await _refreshNotifications();
     } catch (e) {
       error = friendlyNetworkError(e);
     }
     if (mounted) setState(() => loading = false);
+  }
+
+  Future<void> _refreshNotifications() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString('offers_last_seen_at');
+    if (saved == null) {
+      await prefs.setString(
+        'offers_last_seen_at',
+        DateTime.now().toIso8601String(),
+      );
+      if (mounted) setState(() => newOffers = const []);
+      return;
+    }
+    final lastSeen = DateTime.tryParse(saved);
+    final fresh = properties.where((property) {
+      final created = property.createdAt;
+      return created != null && lastSeen != null && created.isAfter(lastSeen);
+    }).toList();
+    if (mounted) setState(() => newOffers = fresh);
+  }
+
+  Future<void> _openNotifications() async {
+    final offers = [...newOffers];
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => SizedBox(
+        height: MediaQuery.sizeOf(context).height * .72,
+        child: Directionality(
+          textDirection: .rtl,
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: offers.isEmpty
+                ? const Center(child: Text('لا توجد عروض جديدة حالياً.'))
+                : ListView(
+                    children: [
+                      const Text(
+                        'إشعارات العروض',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      ...offers.map(
+                        (property) => ListTile(
+                          leading: const CircleAvatar(
+                            backgroundColor: Color(0xffdcefea),
+                            child: Icon(
+                              Icons.notifications_active_outlined,
+                              color: teal,
+                            ),
+                          ),
+                          title: Text(property.title),
+                          subtitle: Text(offerLabel(property)),
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              this.context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    PropertyPage(property: property),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+        ),
+      ),
+    );
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      'offers_last_seen_at',
+      DateTime.now().toIso8601String(),
+    );
+    if (mounted) setState(() => newOffers = const []);
   }
 
   Future<void> _openAuth() async {
@@ -220,6 +318,31 @@ class _HomePageState extends State<HomePage> {
         ],
       ),
       actions: [
+        if (configured)
+          Stack(
+            children: [
+              IconButton(
+                onPressed: _openNotifications,
+                icon: const Icon(Icons.notifications_none, color: teal),
+              ),
+              if (newOffers.isNotEmpty)
+                Positioned(
+                  right: 6,
+                  top: 6,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: Colors.red,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      '${newOffers.length}',
+                      style: const TextStyle(color: Colors.white, fontSize: 10),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         if (profile?.isAdmin == true)
           IconButton(
             onPressed: () async {
@@ -420,6 +543,16 @@ class PropertyCard extends StatelessWidget {
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                       color: ink,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Chip(
+                      visualDensity: VisualDensity.compact,
+                      label: Text(offerLabel(property)),
+                      labelStyle: const TextStyle(fontSize: 11, color: teal),
+                      backgroundColor: const Color(0xffe5f4f0),
                     ),
                   ),
                   const SizedBox(height: 7),

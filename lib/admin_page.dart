@@ -96,9 +96,9 @@ class _AdminPageState extends State<AdminPage> {
       await deleteProperty(property.id);
       await _load();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تم حذف المنشور بنجاح.')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('تم حذف المنشور بنجاح.')));
       }
     } catch (e) {
       _showError(e.toString());

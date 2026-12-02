@@ -34,9 +34,7 @@ jobs:
 
       - name: Analyze and test
         run: |
-          dart format lib test
-          git diff -- lib/admin_page.dart
-          exit 1
+          dart format --output=none --set-exit-if-changed lib test
           flutter analyze
           flutter test
 

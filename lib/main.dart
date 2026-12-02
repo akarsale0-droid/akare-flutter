@@ -536,6 +536,45 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
             ),
+          const SizedBox(height: 18),
+          const _DesignerCredit(),
+        ],
+      ),
+    ),
+  );
+}
+
+class _DesignerCredit extends StatelessWidget {
+  const _DesignerCredit();
+
+  Future<void> _open(Uri uri) async {
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  @override
+  Widget build(BuildContext context) => Card(
+    color: const Color(0xffeaf5f2),
+    elevation: 0,
+    child: Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        children: [
+          const Text(
+            'تصميم وبرمجة محمد عبده عوض',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: ink, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 5),
+          TextButton.icon(
+            onPressed: () => _open(Uri.parse('mailto:kenan.awad@gmail.com')),
+            icon: const Icon(Icons.email_outlined, color: teal),
+            label: const Text('kenan.awad@gmail.com'),
+          ),
+          TextButton.icon(
+            onPressed: () => _open(Uri.parse('https://wa.me/00963957372006')),
+            icon: const Icon(Icons.chat_outlined, color: teal),
+            label: const Text('واتساب: 00963957372006'),
+          ),
         ],
       ),
     ),

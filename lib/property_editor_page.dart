@@ -34,6 +34,7 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
   late String propertyType;
   late bool sold;
   late bool featured;
+  late bool published;
   bool saving = false;
   String? error;
   bool get editing => widget.property != null;
@@ -57,6 +58,7 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
     propertyType = p?.propertyType ?? 'apartment';
     sold = p?.sold ?? false;
     featured = p?.isFeatured ?? false;
+    published = p?.isPublished ?? true;
   }
 
   @override
@@ -113,6 +115,7 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
         longitude: double.tryParse(longitude.text),
         isFeatured: featured,
         oldPrice: num.tryParse(oldPrice.text),
+        isPublished: published,
       );
       if (selectedFiles.isNotEmpty) {
         final uploaded = await uploadPropertyImages(selectedFiles);
@@ -134,6 +137,7 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
           longitude: double.tryParse(longitude.text),
           isFeatured: featured,
           oldPrice: num.tryParse(oldPrice.text),
+          isPublished: published,
         );
       }
       if (removed.isNotEmpty) await deletePropertyImages(removed);
@@ -307,6 +311,14 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
                 value: sold,
                 onChanged: (v) => setState(() => sold = v),
                 title: const Text('العقار مباع / مؤجر'),
+                activeThumbColor: editorTeal,
+                contentPadding: EdgeInsets.zero,
+              ),
+              SwitchListTile(
+                value: published,
+                onChanged: (v) => setState(() => published = v),
+                title: const Text('المنشور ظاهر للزوار'),
+                subtitle: const Text('أوقفه مؤقتًا بدل حذفه نهائيًا'),
                 activeThumbColor: editorTeal,
                 contentPadding: EdgeInsets.zero,
               ),

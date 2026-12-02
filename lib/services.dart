@@ -14,6 +14,7 @@ Future<List<Property>> fetchProperties({
   num? minArea,
   String propertyType = 'all',
   String sort = 'newest',
+  bool includeUnpublished = false,
   int page = 0,
   int pageSize = 20,
 }) async {
@@ -28,6 +29,7 @@ Future<List<Property>> fetchProperties({
   if (propertyType != 'all') {
     request = request.eq('property_type', propertyType);
   }
+  if (!includeUnpublished) request = request.eq('is_published', true);
   final orderColumn = sort == 'cheapest' ? 'price' : 'created_at';
   final rows = await request
       .order('sold', ascending: true)
@@ -183,6 +185,7 @@ Future<String> saveProperty({
   double? longitude,
   bool isFeatured = false,
   num? oldPrice,
+  bool isPublished = true,
 }) async {
   final payload = <String, dynamic>{
     'title': title.trim(),
@@ -204,6 +207,7 @@ Future<String> saveProperty({
     'longitude': longitude,
     'is_featured': isFeatured,
     'old_price': oldPrice,
+    'is_published': isPublished,
   };
 
   if (id != null) {
@@ -232,6 +236,13 @@ Future<void> deleteProperty(String id) async {
 
 Future<void> updateSold(String id, bool sold) async {
   await supabase.from('properties').update({'sold': sold}).eq('id', id);
+}
+
+Future<void> updatePublished(String id, bool isPublished) async {
+  await supabase
+      .from('properties')
+      .update({'is_published': isPublished})
+      .eq('id', id);
 }
 
 Future<List<String>> uploadPropertyImages(List<XFile> files) async {

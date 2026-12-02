@@ -35,7 +35,7 @@ class _AdminPageState extends State<AdminPage> {
       final user = supabase.auth.currentUser;
       profile = user == null ? null : await fetchProfile(user.id);
       properties = profile?.isAdmin == true
-          ? await fetchProperties()
+          ? await fetchProperties(includeUnpublished: true)
           : const [];
     } catch (e) {
       error = e.toString();
@@ -55,6 +55,15 @@ class _AdminPageState extends State<AdminPage> {
     try {
       await updateSold(property.id, !property.sold);
       _load();
+    } catch (e) {
+      _showError(e.toString());
+    }
+  }
+
+  Future<void> _togglePublished(Property property) async {
+    try {
+      await updatePublished(property.id, !property.isPublished);
+      await _load();
     } catch (e) {
       _showError(e.toString());
     }
@@ -164,6 +173,7 @@ class _AdminPageState extends State<AdminPage> {
                       onEdit: () => _edit(p),
                       onDelete: () => _remove(p),
                       onToggleSold: () => _toggleSold(p),
+                      onTogglePublished: () => _togglePublished(p),
                     ),
                   ),
                 ],
@@ -237,11 +247,13 @@ class _AdminPropertyTile extends StatelessWidget {
     required this.onEdit,
     required this.onDelete,
     required this.onToggleSold,
+    required this.onTogglePublished,
   });
   final Property property;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final VoidCallback onToggleSold;
+  final VoidCallback onTogglePublished;
 
   @override
   Widget build(BuildContext context) => Card(
@@ -307,6 +319,11 @@ class _AdminPropertyTile extends StatelessWidget {
                     fontSize: 12,
                   ),
                 ),
+                if (!property.isPublished)
+                  const Text(
+                    'مخفي عن الزوار',
+                    style: TextStyle(color: Colors.orange, fontSize: 12),
+                  ),
               ],
             ),
           ),
@@ -315,6 +332,7 @@ class _AdminPropertyTile extends StatelessWidget {
               if (value == 'edit') onEdit();
               if (value == 'delete') onDelete();
               if (value == 'sold') onToggleSold();
+              if (value == 'published') onTogglePublished();
             },
             itemBuilder: (_) => [
               const PopupMenuItem(value: 'edit', child: Text('تعديل')),
@@ -322,6 +340,12 @@ class _AdminPropertyTile extends StatelessWidget {
                 value: 'sold',
                 child: Text(
                   property.sold ? 'إلغاء الحالة' : 'تحديد كمباع/مؤجر',
+                ),
+              ),
+              PopupMenuItem(
+                value: 'published',
+                child: Text(
+                  property.isPublished ? 'إخفاء عن الزوار' : 'إظهار للزوار',
                 ),
               ),
               const PopupMenuDivider(),

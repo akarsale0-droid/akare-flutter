@@ -94,7 +94,12 @@ class _AdminPageState extends State<AdminPage> {
     if (confirmed != true) return;
     try {
       await deleteProperty(property.id);
-      _load();
+      await _load();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تم حذف المنشور بنجاح.')),
+        );
+      }
     } catch (e) {
       _showError(e.toString());
     }
@@ -335,6 +340,12 @@ class _AdminPropertyTile extends StatelessWidget {
                   ),
               ],
             ),
+          ),
+          IconButton(
+            tooltip: 'حذف المنشور',
+            onPressed: onDelete,
+            color: Colors.red,
+            icon: const Icon(Icons.delete_outline),
           ),
           PopupMenuButton<String>(
             onSelected: (value) {

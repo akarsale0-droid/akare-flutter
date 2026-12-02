@@ -269,7 +269,12 @@ Future<void> deleteProperty(String id) async {
       .maybeSingle();
   final images = List<String>.from(row?['images'] as List? ?? const []);
   await supabase.from('properties').delete().eq('id', id);
-  await deletePropertyImages(images);
+  // The database deletion is the authoritative operation. If an old or
+  // malformed image URL cannot be removed from Storage, keep the property
+  // deletion successful and avoid showing a false failure to the admin.
+  try {
+    await deletePropertyImages(images);
+  } catch (_) {}
 }
 
 Future<void> updateSold(String id, bool sold) async {

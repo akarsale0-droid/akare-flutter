@@ -1060,22 +1060,24 @@ class _AuthPageState extends State<AuthPage> {
             TextField(
               controller: password,
               obscureText: !showPassword,
-              decoration: const InputDecoration(
-                labelText: 'كلمة المرور',
-                border: OutlineInputBorder(),
-              ).copyWith(
-                suffixIcon: IconButton(
-                  tooltip: showPassword
-                      ? 'إخفاء كلمة المرور'
-                      : 'إظهار كلمة المرور',
-                  onPressed: () => setState(() => showPassword = !showPassword),
-                  icon: Icon(
-                    showPassword
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
+              decoration:
+                  const InputDecoration(
+                    labelText: 'كلمة المرور',
+                    border: OutlineInputBorder(),
+                  ).copyWith(
+                    suffixIcon: IconButton(
+                      tooltip: showPassword
+                          ? 'إخفاء كلمة المرور'
+                          : 'إظهار كلمة المرور',
+                      onPressed: () =>
+                          setState(() => showPassword = !showPassword),
+                      icon: Icon(
+                        showPassword
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                      ),
+                    ),
                   ),
-                ),
-              ),
             ),
             if (error != null)
               Padding(

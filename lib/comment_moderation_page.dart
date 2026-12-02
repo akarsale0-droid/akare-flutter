@@ -106,8 +106,9 @@ class _CommentModerationPageState extends State<CommentModerationPage> {
   }
 
   void _showError(String text) {
-    if (mounted)
+    if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    }
   }
 
   @override

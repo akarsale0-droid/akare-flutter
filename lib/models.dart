@@ -104,6 +104,7 @@ class PropertyComment {
     required this.userId,
     required this.body,
     required this.createdAt,
+    required this.status,
   });
 
   final String id;

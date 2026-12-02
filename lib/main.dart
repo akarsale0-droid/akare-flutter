@@ -26,7 +26,20 @@ String friendlyNetworkError(Object error) {
   if (details.contains('401') || details.contains('unauthorized')) {
     return 'تعذر المصادقة مع خدمة العقارات. تحقق من إعدادات الاتصال ثم أعد المحاولة.';
   }
-  return 'حدث خطأ مؤقت أثناء تحميل العقارات. تحقق من الاتصال ثم اضغط «إعادة المحاولة».';
+  if (details.contains('invalid login credentials') ||
+      details.contains('invalid credentials') ||
+      details.contains('statuscode: 400') ||
+      details.contains('status code: 400')) {
+    return 'البريد الإلكتروني أو كلمة المرور غير صحيحة. تحقق من البيانات وحاول مرة أخرى.';
+  }
+  if (details.contains('email not confirmed') ||
+      details.contains('email_not_confirmed')) {
+    return 'يجب تأكيد البريد الإلكتروني من الرسالة المرسلة إليك قبل تسجيل الدخول.';
+  }
+  if (details.contains('user already registered')) {
+    return 'هذا البريد مسجل مسبقًا. استخدم تسجيل الدخول أو استعادة كلمة المرور.';
+  }
+  return 'حدث خطأ مؤقت. تحقق من الاتصال ثم اضغط «إعادة المحاولة».';
 }
 
 String offerLabel(Property property) {

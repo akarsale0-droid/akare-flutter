@@ -156,6 +156,41 @@ Future<void> reportComment(String commentId, String reason) async {
   });
 }
 
+Future<List<PropertyComment>> fetchAdminComments() async {
+  final rows = await supabase
+      .from('property_comments')
+      .select()
+      .order('created_at', ascending: false);
+  return (rows as List)
+      .map((row) => PropertyComment.fromMap(Map<String, dynamic>.from(row)))
+      .toList();
+}
+
+Future<List<CommentReport>> fetchCommentReports() async {
+  final rows = await supabase
+      .from('comment_reports')
+      .select()
+      .order('created_at', ascending: false);
+  return (rows as List)
+      .map((row) => CommentReport.fromMap(Map<String, dynamic>.from(row)))
+      .toList();
+}
+
+Future<void> updateCommentStatus(String id, String status) async {
+  await supabase
+      .from('property_comments')
+      .update({'status': status})
+      .eq('id', id);
+}
+
+Future<void> deleteCommentAsAdmin(String id) async {
+  await supabase.from('property_comments').delete().eq('id', id);
+}
+
+Future<void> updateReportStatus(String id, String status) async {
+  await supabase.from('comment_reports').update({'status': status}).eq('id', id);
+}
+
 Future<void> recordPropertyView(String propertyId) async {
   final userId = supabase.auth.currentUser?.id;
   await supabase.rpc(

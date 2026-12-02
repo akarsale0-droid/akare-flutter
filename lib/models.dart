@@ -111,12 +111,38 @@ class PropertyComment {
   final String userId;
   final String body;
   final DateTime? createdAt;
+  final String status;
 
   factory PropertyComment.fromMap(Map<String, dynamic> map) => PropertyComment(
     id: map['id'] as String,
     propertyId: map['property_id'] as String,
     userId: map['user_id'] as String,
     body: map['body'] as String? ?? '',
+    createdAt: DateTime.tryParse(map['created_at'] as String? ?? ''),
+    status: map['status'] as String? ?? 'visible',
+  );
+}
+
+class CommentReport {
+  const CommentReport({
+    required this.id,
+    required this.commentId,
+    required this.reason,
+    required this.status,
+    required this.createdAt,
+  });
+
+  final String id;
+  final String commentId;
+  final String reason;
+  final String status;
+  final DateTime? createdAt;
+
+  factory CommentReport.fromMap(Map<String, dynamic> map) => CommentReport(
+    id: map['id'] as String,
+    commentId: map['comment_id'] as String,
+    reason: map['reason'] as String? ?? '',
+    status: map['status'] as String? ?? 'open',
     createdAt: DateTime.tryParse(map['created_at'] as String? ?? ''),
   );
 }

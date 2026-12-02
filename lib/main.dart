@@ -977,6 +977,7 @@ class _AuthPageState extends State<AuthPage> {
   final name = TextEditingController();
   bool register = false;
   bool busy = false;
+  bool showPassword = false;
   String? error;
 
   Future<void> submit() async {
@@ -1058,10 +1059,18 @@ class _AuthPageState extends State<AuthPage> {
             const SizedBox(height: 12),
             TextField(
               controller: password,
-              obscureText: true,
+              obscureText: !showPassword,
               decoration: const InputDecoration(
                 labelText: 'كلمة المرور',
                 border: OutlineInputBorder(),
+              ).copyWith(
+                suffixIcon: IconButton(
+                  tooltip: showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور',
+                  onPressed: () => setState(() => showPassword = !showPassword),
+                  icon: Icon(
+                    showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                  ),
+                ),
               ),
             ),
             if (error != null)

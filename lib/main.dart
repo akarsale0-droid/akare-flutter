@@ -1065,10 +1065,14 @@ class _AuthPageState extends State<AuthPage> {
                 border: OutlineInputBorder(),
               ).copyWith(
                 suffixIcon: IconButton(
-                  tooltip: showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور',
+                  tooltip: showPassword
+                      ? 'إخفاء كلمة المرور'
+                      : 'إظهار كلمة المرور',
                   onPressed: () => setState(() => showPassword = !showPassword),
                   icon: Icon(
-                    showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                    showPassword
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
                   ),
                 ),
               ),

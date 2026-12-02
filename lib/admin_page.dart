@@ -147,7 +147,11 @@ class _AdminPageState extends State<AdminPage> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                 children: [
-                  _SummaryCard(count: properties.length),
+                  _SummaryCard(
+                    count: properties.length,
+                    views: properties.fold(0, (sum, p) => sum + p.viewsCount),
+                    featured: properties.where((p) => p.isFeatured).length,
+                  ),
                   const SizedBox(height: 14),
                   if (properties.isEmpty)
                     const _AdminState(
@@ -170,8 +174,14 @@ class _AdminPageState extends State<AdminPage> {
 }
 
 class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({required this.count});
+  const _SummaryCard({
+    required this.count,
+    required this.views,
+    required this.featured,
+  });
   final int count;
+  final int views;
+  final int featured;
   @override
   Widget build(BuildContext context) => Card(
     color: adminTeal,
@@ -182,26 +192,42 @@ class _SummaryCard extends StatelessWidget {
         children: [
           const Icon(Icons.apartment, color: Colors.white, size: 34),
           const SizedBox(width: 14),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'إجمالي العقارات',
-                style: TextStyle(color: Colors.white70),
-              ),
-              Text(
-                '$count',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 28,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
+          Expanded(
+            child: Wrap(
+              spacing: 18,
+              runSpacing: 8,
+              children: [
+                _Stat(label: 'العقارات', value: count),
+                _Stat(label: 'المشاهدات', value: views),
+                _Stat(label: 'المميزة', value: featured),
+              ],
+            ),
           ),
         ],
       ),
     ),
+  );
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.label, required this.value});
+  final String label;
+  final int value;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(label, style: const TextStyle(color: Colors.white70)),
+      Text(
+        '$value',
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 24,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    ],
   );
 }
 

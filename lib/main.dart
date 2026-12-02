@@ -69,6 +69,15 @@ class AqaratApp extends StatelessWidget {
       colorScheme: ColorScheme.fromSeed(seedColor: teal),
       fontFamily: 'Arial',
     ),
+    darkTheme: ThemeData(
+      useMaterial3: true,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: teal,
+        brightness: Brightness.dark,
+      ),
+      fontFamily: 'Arial',
+    ),
+    themeMode: ThemeMode.system,
     builder: (context, child) =>
         Directionality(textDirection: .rtl, child: child ?? const SizedBox()),
     home: const HomePage(),
@@ -653,6 +662,7 @@ class _PropertyPageState extends State<PropertyPage> {
   @override
   void initState() {
     super.initState();
+    recordPropertyView(widget.property.id).catchError((_) {});
     _load();
   }
 
@@ -720,6 +730,44 @@ class _PropertyPageState extends State<PropertyPage> {
       'https://akzpiodzpkerdnccwlhw.supabase.co',
     ].join('\n');
     await SharePlus.instance.share(ShareParams(text: text));
+  }
+
+  Future<void> _reportComment(PropertyComment item) async {
+    final reason = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('الإبلاغ عن التعليق'),
+        content: TextField(
+          controller: reason,
+          maxLines: 3,
+          decoration: const InputDecoration(
+            hintText: 'اذكر سبب الإبلاغ',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.pop(context, reason.text.trim().length >= 3),
+            child: const Text('إبلاغ'),
+          ),
+        ],
+      ),
+    );
+    final value = reason.text.trim();
+    reason.dispose();
+    if (confirmed != true) return;
+    try {
+      await reportComment(item.id, value);
+      if (mounted) setState(() => message = 'تم إرسال البلاغ للمراجعة.');
+    } catch (e) {
+      if (mounted) setState(() => message = e.toString());
+    }
   }
 
   @override
@@ -886,6 +934,16 @@ class _PropertyPageState extends State<PropertyPage> {
               subtitle: Text(
                 DateFormat('yyyy-MM-dd').format(c.createdAt ?? DateTime.now()),
               ),
+              trailing: supabase.auth.currentSession == null
+                  ? null
+                  : IconButton(
+                      tooltip: 'إبلاغ',
+                      onPressed: () => _reportComment(c),
+                      icon: const Icon(
+                        Icons.flag_outlined,
+                        color: Colors.redAccent,
+                      ),
+                    ),
             ),
           ),
         ],

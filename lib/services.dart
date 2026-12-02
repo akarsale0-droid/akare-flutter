@@ -142,6 +142,30 @@ Future<void> addComment(String propertyId, String body) async {
   });
 }
 
+Future<void> reportComment(String commentId, String reason) async {
+  final userId = supabase.auth.currentUser?.id;
+  if (userId == null) throw Exception('سجّل الدخول للإبلاغ عن تعليق.');
+  final trimmed = reason.trim();
+  if (trimmed.length < 3) return;
+  await supabase.from('comment_reports').insert({
+    'comment_id': commentId,
+    'reporter_id': userId,
+    'reason': trimmed,
+  });
+}
+
+Future<void> recordPropertyView(String propertyId) async {
+  final userId = supabase.auth.currentUser?.id;
+  await supabase.rpc(
+    'record_property_view',
+    params: {
+      'p_property_id': propertyId,
+      'p_session_id':
+          userId ?? 'guest-${DateTime.now().millisecondsSinceEpoch}',
+    },
+  );
+}
+
 Future<String> saveProperty({
   String? id,
   required String title,

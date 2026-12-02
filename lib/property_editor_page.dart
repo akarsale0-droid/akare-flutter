@@ -75,7 +75,11 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
   }
 
   Future<void> chooseImages() async {
-    final files = await picker.pickMultiImage(imageQuality: 85);
+    final files = await picker.pickMultiImage(
+      imageQuality: 75,
+      maxWidth: 1600,
+      maxHeight: 1200,
+    );
     if (files.isNotEmpty) setState(() => selectedFiles.addAll(files));
   }
 

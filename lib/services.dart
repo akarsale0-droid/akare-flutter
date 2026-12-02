@@ -18,26 +18,44 @@ Future<List<Property>> fetchProperties({
   int page = 0,
   int pageSize = 20,
 }) async {
-  var request = supabase.from('properties').select();
-  if (type != null) {
-    request = request.eq('type', type == DealType.rent ? 'rent' : 'sale');
+  Future<List<dynamic>> runQuery({required bool filterPublished}) async {
+    var request = supabase.from('properties').select();
+    if (type != null) {
+      request = request.eq('type', type == DealType.rent ? 'rent' : 'sale');
+    }
+    if (minPrice != null) request = request.gte('price', minPrice);
+    if (maxPrice != null) request = request.lte('price', maxPrice);
+    if (minRooms != null) request = request.gte('rooms', minRooms);
+    if (minArea != null) request = request.gte('area', minArea);
+    if (propertyType != 'all') {
+      request = request.eq('property_type', propertyType);
+    }
+    if (filterPublished) request = request.eq('is_published', true);
+    final orderColumn = sort == 'cheapest' ? 'price' : 'created_at';
+    final rows = await request
+        .order('sold', ascending: true)
+        .order('is_featured', ascending: false)
+        .order(orderColumn, ascending: sort == 'cheapest' ? true : false)
+        .range(page * pageSize, (page + 1) * pageSize - 1);
+    return List<dynamic>.from(rows as List);
   }
-  if (minPrice != null) request = request.gte('price', minPrice);
-  if (maxPrice != null) request = request.lte('price', maxPrice);
-  if (minRooms != null) request = request.gte('rooms', minRooms);
-  if (minArea != null) request = request.gte('area', minArea);
-  if (propertyType != 'all') {
-    request = request.eq('property_type', propertyType);
+
+  List<dynamic> rows;
+  try {
+    rows = await runQuery(filterPublished: !includeUnpublished);
+  } on PostgrestException catch (error) {
+    // Keep visitor browsing working while an older database is waiting for
+    // the is_published migration. The migration remains required to hide
+    // unpublished listings from visitors.
+    final missingPublishedColumn =
+        error.code == '42703' ||
+        error.code == 'PGRST204' ||
+        error.message.toLowerCase().contains('is_published');
+    if (!missingPublishedColumn || includeUnpublished) rethrow;
+    rows = await runQuery(filterPublished: false);
   }
-  if (!includeUnpublished) request = request.eq('is_published', true);
-  final orderColumn = sort == 'cheapest' ? 'price' : 'created_at';
-  final rows = await request
-      .order('sold', ascending: true)
-      .order('is_featured', ascending: false)
-      .order(orderColumn, ascending: sort == 'cheapest' ? true : false)
-      .range(page * pageSize, (page + 1) * pageSize - 1);
   final normalized = query?.trim().toLowerCase();
-  return (rows as List)
+  return rows
       .map((row) => Property.fromMap(Map<String, dynamic>.from(row as Map)))
       .where(
         (property) =>

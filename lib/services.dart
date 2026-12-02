@@ -188,7 +188,10 @@ Future<void> deleteCommentAsAdmin(String id) async {
 }
 
 Future<void> updateReportStatus(String id, String status) async {
-  await supabase.from('comment_reports').update({'status': status}).eq('id', id);
+  await supabase
+      .from('comment_reports')
+      .update({'status': status})
+      .eq('id', id);
 }
 
 Future<void> recordPropertyView(String propertyId) async {

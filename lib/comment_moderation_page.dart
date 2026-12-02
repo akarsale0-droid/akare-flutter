@@ -46,10 +46,12 @@ class _CommentModerationPageState extends State<CommentModerationPage> {
     if (mounted) setState(() => loading = false);
   }
 
-  String propertyTitle(String id) => properties
-      .cast<Property?>()
-      .firstWhere((p) => p?.id == id, orElse: () => null)
-      ?.title ?? 'منشور غير معروف';
+  String propertyTitle(String id) =>
+      properties
+          .cast<Property?>()
+          .firstWhere((p) => p?.id == id, orElse: () => null)
+          ?.title ??
+      'منشور غير معروف';
 
   PropertyComment? commentById(String id) => comments
       .cast<PropertyComment?>()
@@ -69,7 +71,9 @@ class _CommentModerationPageState extends State<CommentModerationPage> {
       context: context,
       builder: (_) => AlertDialog(
         title: const Text('حذف التعليق'),
-        content: const Text('سيُحذف التعليق وبلاغاته نهائيًا. هل تريد المتابعة؟'),
+        content: const Text(
+          'سيُحذف التعليق وبلاغاته نهائيًا. هل تريد المتابعة؟',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -102,7 +106,8 @@ class _CommentModerationPageState extends State<CommentModerationPage> {
   }
 
   void _showError(String text) {
-    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    if (mounted)
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
   @override
@@ -122,19 +127,19 @@ class _CommentModerationPageState extends State<CommentModerationPage> {
         ),
       ),
       body: loading
-          ? const Center(child: CircularProgressIndicator(color: moderationTeal))
+          ? const Center(
+              child: CircularProgressIndicator(color: moderationTeal),
+            )
           : error != null
           ? _EmptyModeration(
               title: 'تعذر تحميل البيانات',
               message: error!,
-              action: TextButton(onPressed: _load, child: const Text('إعادة المحاولة')),
+              action: TextButton(
+                onPressed: _load,
+                child: const Text('إعادة المحاولة'),
+              ),
             )
-          : TabBarView(
-              children: [
-                _commentsList(),
-                _reportsList(),
-              ],
-            ),
+          : TabBarView(children: [_commentsList(), _reportsList()]),
     ),
   );
 
@@ -156,26 +161,46 @@ class _CommentModerationPageState extends State<CommentModerationPage> {
             child: ListTile(
               isThreeLine: true,
               leading: Icon(
-                item.status == 'visible' ? Icons.comment_outlined : Icons.visibility_off_outlined,
-                color: item.status == 'visible' ? moderationTeal : Colors.orange,
+                item.status == 'visible'
+                    ? Icons.comment_outlined
+                    : Icons.visibility_off_outlined,
+                color: item.status == 'visible'
+                    ? moderationTeal
+                    : Colors.orange,
               ),
               title: Text(item.body),
-              subtitle: Text('${propertyTitle(item.propertyId)}\nالحالة: ${_commentStatusLabel(item.status)}'),
+              subtitle: Text(
+                '${propertyTitle(item.propertyId)}\nالحالة: ${_commentStatusLabel(item.status)}',
+              ),
               trailing: PopupMenuButton<String>(
                 onSelected: (value) {
                   if (value == 'delete') _deleteComment(item);
-                  if (value == 'visible' || value == 'hidden' || value == 'removed') {
+                  if (value == 'visible' ||
+                      value == 'hidden' ||
+                      value == 'removed') {
                     _setCommentStatus(item, value);
                   }
                 },
                 itemBuilder: (_) => [
-                  const PopupMenuItem(value: 'visible', child: Text('إظهار التعليق')),
-                  const PopupMenuItem(value: 'hidden', child: Text('إخفاء التعليق')),
-                  const PopupMenuItem(value: 'removed', child: Text('وضع علامة محذوف')),
+                  const PopupMenuItem(
+                    value: 'visible',
+                    child: Text('إظهار التعليق'),
+                  ),
+                  const PopupMenuItem(
+                    value: 'hidden',
+                    child: Text('إخفاء التعليق'),
+                  ),
+                  const PopupMenuItem(
+                    value: 'removed',
+                    child: Text('وضع علامة محذوف'),
+                  ),
                   const PopupMenuDivider(),
                   const PopupMenuItem(
                     value: 'delete',
-                    child: Text('حذف نهائي', style: TextStyle(color: Colors.red)),
+                    child: Text(
+                      'حذف نهائي',
+                      style: TextStyle(color: Colors.red),
+                    ),
                   ),
                 ],
               ),
@@ -212,15 +237,25 @@ class _CommentModerationPageState extends State<CommentModerationPage> {
                       Expanded(
                         child: Text(
                           'بلاغ على: ${propertyTitle(comment?.propertyId ?? '')}',
-                          style: const TextStyle(fontWeight: FontWeight.bold, color: moderationInk),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: moderationInk,
+                          ),
                         ),
                       ),
-                      _ReportStatusMenu(report: report, onSelected: (s) => _setReportStatus(report, s)),
+                      _ReportStatusMenu(
+                        report: report,
+                        onSelected: (s) => _setReportStatus(report, s),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 8),
                   if (comment != null)
-                    Text('التعليق: ${comment.body}', maxLines: 3, overflow: TextOverflow.ellipsis),
+                    Text(
+                      'التعليق: ${comment.body}',
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   const SizedBox(height: 5),
                   Text('السبب: ${report.reason}'),
                 ],
@@ -266,7 +301,11 @@ class _ReportStatusMenu extends StatelessWidget {
 }
 
 class _EmptyModeration extends StatelessWidget {
-  const _EmptyModeration({required this.title, required this.message, this.action});
+  const _EmptyModeration({
+    required this.title,
+    required this.message,
+    this.action,
+  });
   final String title;
   final String message;
   final Widget? action;
@@ -278,9 +317,16 @@ class _EmptyModeration extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.rate_review_outlined, size: 48, color: moderationTeal),
+          const Icon(
+            Icons.rate_review_outlined,
+            size: 48,
+            color: moderationTeal,
+          ),
           const SizedBox(height: 12),
-          Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          Text(
+            title,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 8),
           Text(message, textAlign: TextAlign.center),
           ?action,

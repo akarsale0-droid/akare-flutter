@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'models.dart';
 import 'property_editor_page.dart';
 import 'comment_moderation_page.dart';
+import 'paid_ads_page.dart';
 import 'services.dart';
 
 const adminTeal = Color(0xff087f75);
@@ -131,6 +132,14 @@ class _AdminPageState extends State<AdminPage> {
               MaterialPageRoute(builder: (_) => const CommentModerationPage()),
             ),
             icon: const Icon(Icons.rate_review_outlined, color: adminTeal),
+          ),
+          IconButton(
+            tooltip: 'الإعلانات المدفوعة',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const PaidAdsPage()),
+            ),
+            icon: const Icon(Icons.campaign_outlined, color: adminTeal),
           ),
           IconButton(
             onPressed: _load,

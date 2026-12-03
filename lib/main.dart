@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'models.dart';
 import 'services.dart';
 import 'admin_page.dart';
+import 'paid_ads_page.dart';
 
 const teal = Color(0xff087f75);
 const ink = Color(0xff173b37);
@@ -114,6 +115,7 @@ class _HomePageState extends State<HomePage> {
   String sort = 'newest';
   List<Property> properties = const [];
   List<Property> newOffers = const [];
+  List<PaidAd> paidAds = const [];
   Profile? profile;
   bool loading = false;
   String error = '';
@@ -127,6 +129,7 @@ class _HomePageState extends State<HomePage> {
     if (configured) {
       _loadProfile();
       _load();
+      _loadPaidAds();
     }
   }
 
@@ -162,6 +165,25 @@ class _HomePageState extends State<HomePage> {
       error = friendlyNetworkError(e);
     }
     if (mounted) setState(() => loading = false);
+  }
+
+  Future<void> _loadPaidAds() async {
+    try {
+      final loaded = await fetchActivePaidAds();
+      if (mounted) setState(() => paidAds = loaded);
+    } catch (_) {
+      // الشريط اختياري ولا يمنع تصفح العقارات عند عدم تطبيق ترقية الإعلانات.
+    }
+  }
+
+  Future<void> _openPaidAd(PaidAd ad) async {
+    try {
+      await recordPaidAdClick(ad.id);
+    } catch (_) {}
+    final uri = Uri.tryParse(ad.targetUrl);
+    if (uri != null && await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
   }
 
   Future<void> _refreshNotifications() async {
@@ -468,6 +490,10 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           const SizedBox(height: 14),
+          if (paidAds.isNotEmpty) ...[
+            _PaidAdsStrip(ads: paidAds, onTap: _openPaidAd),
+            const SizedBox(height: 14),
+          ],
           _CategoryTabs(
             selected: propertyType,
             onSelected: (value) {
@@ -559,6 +585,125 @@ class _HomePageState extends State<HomePage> {
         ],
       ),
     ),
+  );
+}
+
+class _PaidAdsStrip extends StatelessWidget {
+  const _PaidAdsStrip({required this.ads, required this.onTap});
+  final List<PaidAd> ads;
+  final ValueChanged<PaidAd> onTap;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.end,
+    children: [
+      const Text(
+        'إعلانات مميزة',
+        style: TextStyle(color: ink, fontWeight: FontWeight.w800, fontSize: 16),
+      ),
+      const SizedBox(height: 8),
+      SizedBox(
+        height: 126,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          reverse: true,
+          itemCount: ads.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 10),
+          itemBuilder: (_, index) {
+            final ad = ads[index];
+            return SizedBox(
+              width: 285,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: () => onTap(ad),
+                child: Card(
+                  margin: EdgeInsets.zero,
+                  elevation: 0,
+                  clipBehavior: Clip.antiAlias,
+                  color: const Color(0xffe5f4f0),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Text(
+                                'إعلان مدفوع',
+                                style: TextStyle(
+                                  color: teal,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                ad.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.right,
+                                style: const TextStyle(
+                                  color: ink,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              if ((ad.description ?? '').isNotEmpty)
+                                Text(
+                                  ad.description!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: Color(0xff58736d),
+                                  ),
+                                ),
+                              const SizedBox(height: 5),
+                              Text(
+                                'تواصل عبر ${platformLabel(ad.platform)}',
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  color: teal,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 92,
+                        height: double.infinity,
+                        child: ad.imageUrl == null || ad.imageUrl!.isEmpty
+                            ? const ColoredBox(
+                                color: Color(0xffc8e7df),
+                                child: Icon(
+                                  Icons.campaign_outlined,
+                                  color: teal,
+                                  size: 32,
+                                ),
+                              )
+                            : Image.network(
+                                ad.imageUrl!,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => const ColoredBox(
+                                  color: Color(0xffc8e7df),
+                                  child: Icon(
+                                    Icons.campaign_outlined,
+                                    color: teal,
+                                  ),
+                                ),
+                              ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    ],
   );
 }
 

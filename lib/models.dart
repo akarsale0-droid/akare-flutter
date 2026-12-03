@@ -97,6 +97,48 @@ class PropertyReaction {
       );
 }
 
+class PaidAd {
+  const PaidAd({
+    required this.id,
+    required this.title,
+    this.description,
+    this.imageUrl,
+    required this.targetUrl,
+    required this.platform,
+    this.sortOrder = 0,
+    this.isActive = true,
+    this.startsAt,
+    this.endsAt,
+    this.clicksCount = 0,
+  });
+
+  final String id;
+  final String title;
+  final String? description;
+  final String? imageUrl;
+  final String targetUrl;
+  final String platform;
+  final int sortOrder;
+  final bool isActive;
+  final DateTime? startsAt;
+  final DateTime? endsAt;
+  final int clicksCount;
+
+  factory PaidAd.fromMap(Map<String, dynamic> map) => PaidAd(
+    id: map['id'] as String,
+    title: map['title'] as String? ?? '',
+    description: map['description'] as String?,
+    imageUrl: map['image_url'] as String?,
+    targetUrl: map['target_url'] as String? ?? '',
+    platform: map['platform'] as String? ?? 'other',
+    sortOrder: (map['sort_order'] as num?)?.toInt() ?? 0,
+    isActive: map['is_active'] as bool? ?? true,
+    startsAt: DateTime.tryParse(map['starts_at'] as String? ?? ''),
+    endsAt: DateTime.tryParse(map['ends_at'] as String? ?? ''),
+    clicksCount: (map['clicks_count'] as num?)?.toInt() ?? 0,
+  );
+}
+
 class PropertyComment {
   const PropertyComment({
     required this.id,

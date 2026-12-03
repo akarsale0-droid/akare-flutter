@@ -346,3 +346,72 @@ Future<void> deletePropertyImages(List<String> urls) async {
     await supabase.storage.from('property-images').remove(paths);
   }
 }
+
+Future<List<PaidAd>> fetchActivePaidAds() async {
+  final rows = await supabase
+      .from('paid_ads')
+      .select()
+      .eq('is_active', true)
+      .order('sort_order', ascending: true)
+      .order('created_at', ascending: false);
+  return (rows as List)
+      .map((row) => PaidAd.fromMap(Map<String, dynamic>.from(row)))
+      .toList();
+}
+
+Future<List<PaidAd>> fetchAdminPaidAds() async {
+  final rows = await supabase
+      .from('paid_ads')
+      .select()
+      .order('is_active', ascending: false)
+      .order('sort_order', ascending: true)
+      .order('created_at', ascending: false);
+  return (rows as List)
+      .map((row) => PaidAd.fromMap(Map<String, dynamic>.from(row)))
+      .toList();
+}
+
+Future<String> savePaidAd({
+  String? id,
+  required String title,
+  String? description,
+  String? imageUrl,
+  required String targetUrl,
+  required String platform,
+  required int sortOrder,
+  required bool isActive,
+  DateTime? startsAt,
+  DateTime? endsAt,
+}) async {
+  final payload = <String, dynamic>{
+    'title': title.trim(),
+    'description': description?.trim().isEmpty == true
+        ? null
+        : description?.trim(),
+    'image_url': imageUrl?.trim().isEmpty == true ? null : imageUrl?.trim(),
+    'target_url': targetUrl.trim(),
+    'platform': platform,
+    'sort_order': sortOrder,
+    'is_active': isActive,
+    'starts_at': startsAt?.toUtc().toIso8601String(),
+    'ends_at': endsAt?.toUtc().toIso8601String(),
+  };
+  if (id != null) {
+    await supabase.from('paid_ads').update(payload).eq('id', id);
+    return id;
+  }
+  final row = await supabase
+      .from('paid_ads')
+      .insert(payload)
+      .select('id')
+      .single();
+  return row['id'] as String;
+}
+
+Future<void> deletePaidAd(String id) async {
+  await supabase.from('paid_ads').delete().eq('id', id);
+}
+
+Future<void> recordPaidAdClick(String id) async {
+  await supabase.rpc('record_paid_ad_click', params: {'p_ad_id': id});
+}

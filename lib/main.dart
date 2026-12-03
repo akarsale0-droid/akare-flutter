@@ -161,6 +161,7 @@ class _HomePageState extends State<HomePage> {
         sort: sort,
       );
       await _refreshNotifications();
+      await _loadPaidAds();
     } catch (e) {
       error = friendlyNetworkError(e);
     }

@@ -282,7 +282,10 @@ class _HomePageState extends State<HomePage> {
                   DropdownMenuItem(value: 'apartment', child: Text('شقة')),
                   DropdownMenuItem(value: 'villa', child: Text('فيلا')),
                   DropdownMenuItem(value: 'farm', child: Text('مزرعة')),
-                  DropdownMenuItem(value: 'villa_farm', child: Text('فلل ومزارع')),
+                  DropdownMenuItem(
+                    value: 'villa_farm',
+                    child: Text('فلل ومزارع'),
+                  ),
                   DropdownMenuItem(value: 'house', child: Text('منزل / بيت')),
                   DropdownMenuItem(value: 'land', child: Text('أرض')),
                   DropdownMenuItem(value: 'shop', child: Text('محل')),

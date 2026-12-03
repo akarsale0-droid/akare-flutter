@@ -27,7 +27,9 @@ Future<List<Property>> fetchProperties({
     if (maxPrice != null) request = request.lte('price', maxPrice);
     if (minRooms != null) request = request.gte('rooms', minRooms);
     if (minArea != null) request = request.gte('area', minArea);
-    if (propertyType != 'all') {
+    if (propertyType == 'villa_farm') {
+      request = request.inFilter('property_type', ['villa', 'farm']);
+    } else if (propertyType != 'all') {
       request = request.eq('property_type', propertyType);
     }
     if (filterPublished) request = request.eq('is_published', true);

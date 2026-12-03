@@ -281,8 +281,15 @@ class _HomePageState extends State<HomePage> {
                   DropdownMenuItem(value: 'all', child: Text('كل الأنواع')),
                   DropdownMenuItem(value: 'apartment', child: Text('شقة')),
                   DropdownMenuItem(value: 'villa', child: Text('فيلا')),
+                  DropdownMenuItem(value: 'farm', child: Text('مزرعة')),
+                  DropdownMenuItem(value: 'villa_farm', child: Text('فلل ومزارع')),
+                  DropdownMenuItem(value: 'house', child: Text('منزل / بيت')),
                   DropdownMenuItem(value: 'land', child: Text('أرض')),
                   DropdownMenuItem(value: 'shop', child: Text('محل')),
+                  DropdownMenuItem(
+                    value: 'under_construction',
+                    child: Text('قيد الإنشاء'),
+                  ),
                   DropdownMenuItem(value: 'office', child: Text('مكتب')),
                   DropdownMenuItem(value: 'warehouse', child: Text('مستودع')),
                   DropdownMenuItem(value: 'other', child: Text('أخرى')),
@@ -458,6 +465,14 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           const SizedBox(height: 14),
+          _CategoryTabs(
+            selected: propertyType,
+            onSelected: (value) {
+              setState(() => propertyType = value);
+              _load();
+            },
+          ),
+          const SizedBox(height: 10),
           Row(
             children: [('الكل', null), ('بيع', 'sale'), ('إيجار', 'rent')]
                 .map(
@@ -540,6 +555,42 @@ class _HomePageState extends State<HomePage> {
           const _DesignerCredit(),
         ],
       ),
+    ),
+  );
+}
+
+class _CategoryTabs extends StatelessWidget {
+  const _CategoryTabs({required this.selected, required this.onSelected});
+  final String selected;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    child: Row(
+      children: const [
+        ('all', 'الكل'),
+        ('land', 'أراضي'),
+        ('under_construction', 'قيد الإنشاء'),
+        ('villa_farm', 'فلل ومزارع'),
+        ('house', 'منازل وبيوت'),
+        ('shop', 'محلات'),
+      ].map((item) {
+        final value = item.$1;
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: ChoiceChip(
+            label: Text(item.$2),
+            selected: selected == value,
+            onSelected: (_) => onSelected(value),
+            selectedColor: teal,
+            labelStyle: TextStyle(
+              color: selected == value ? Colors.white : teal,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        );
+      }).toList(),
     ),
   );
 }

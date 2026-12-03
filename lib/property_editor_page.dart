@@ -222,8 +222,14 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
                 items: const [
                   DropdownMenuItem(value: 'apartment', child: Text('شقة')),
                   DropdownMenuItem(value: 'villa', child: Text('فيلا')),
+                  DropdownMenuItem(value: 'farm', child: Text('مزرعة')),
+                  DropdownMenuItem(value: 'house', child: Text('منزل / بيت')),
                   DropdownMenuItem(value: 'land', child: Text('أرض')),
                   DropdownMenuItem(value: 'shop', child: Text('محل')),
+                  DropdownMenuItem(
+                    value: 'under_construction',
+                    child: Text('قيد الإنشاء'),
+                  ),
                   DropdownMenuItem(value: 'office', child: Text('مكتب')),
                   DropdownMenuItem(value: 'warehouse', child: Text('مستودع')),
                   DropdownMenuItem(value: 'other', child: Text('أخرى')),

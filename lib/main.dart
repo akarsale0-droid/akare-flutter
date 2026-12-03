@@ -568,29 +568,30 @@ class _CategoryTabs extends StatelessWidget {
   Widget build(BuildContext context) => SingleChildScrollView(
     scrollDirection: Axis.horizontal,
     child: Row(
-      children: const [
-        ('all', 'الكل'),
-        ('land', 'أراضي'),
-        ('under_construction', 'قيد الإنشاء'),
-        ('villa_farm', 'فلل ومزارع'),
-        ('house', 'منازل وبيوت'),
-        ('shop', 'محلات'),
-      ].map((item) {
-        final value = item.$1;
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: ChoiceChip(
-            label: Text(item.$2),
-            selected: selected == value,
-            onSelected: (_) => onSelected(value),
-            selectedColor: teal,
-            labelStyle: TextStyle(
-              color: selected == value ? Colors.white : teal,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        );
-      }).toList(),
+      children:
+          const [
+            ('all', 'الكل'),
+            ('land', 'أراضي'),
+            ('under_construction', 'قيد الإنشاء'),
+            ('villa_farm', 'فلل ومزارع'),
+            ('house', 'منازل وبيوت'),
+            ('shop', 'محلات'),
+          ].map((item) {
+            final value = item.$1;
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: ChoiceChip(
+                label: Text(item.$2),
+                selected: selected == value,
+                onSelected: (_) => onSelected(value),
+                selectedColor: teal,
+                labelStyle: TextStyle(
+                  color: selected == value ? Colors.white : teal,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            );
+          }).toList(),
     ),
   );
 }

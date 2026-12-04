@@ -213,9 +213,32 @@ class _HomePageState extends State<HomePage> {
     try {
       await recordPaidAdClick(ad.id);
     } catch (_) {}
-    final uri = Uri.tryParse(ad.targetUrl);
-    if (uri != null && await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    final uri = Uri.tryParse(ad.targetUrl.trim());
+    if (uri == null || uri.scheme.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('رابط الإعلان غير صالح.')));
+      }
+      return;
+    }
+    try {
+      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!opened && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('تعذر فتح رابط الإعلان على هذا الجهاز.'),
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('تعذر فتح رابط الإعلان على هذا الجهاز.'),
+          ),
+        );
+      }
     }
   }
 

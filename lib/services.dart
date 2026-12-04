@@ -415,3 +415,23 @@ Future<void> deletePaidAd(String id) async {
 Future<void> recordPaidAdClick(String id) async {
   await supabase.rpc('record_paid_ad_click', params: {'p_ad_id': id});
 }
+
+Future<String> uploadPaidAdImage(XFile file) async {
+  final bytes = await file.readAsBytes();
+  final extension = file.name.contains('.')
+      ? file.name.split('.').last.toLowerCase()
+      : 'jpg';
+  final safeName = file.name.replaceAll(RegExp(r'[^a-zA-Z0-9_.-]'), '_');
+  final path = 'paid-ads/${DateTime.now().microsecondsSinceEpoch}-$safeName';
+  await supabase.storage
+      .from('property-images')
+      .uploadBinary(
+        path,
+        bytes,
+        fileOptions: FileOptions(
+          upsert: false,
+          contentType: 'image/$extension',
+        ),
+      );
+  return supabase.storage.from('property-images').getPublicUrl(path);
+}

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
@@ -70,8 +72,32 @@ Future<void> main() async {
   runApp(const AqaratApp());
 }
 
-class AqaratApp extends StatelessWidget {
+class AqaratApp extends StatefulWidget {
   const AqaratApp({super.key});
+
+  @override
+  State<AqaratApp> createState() => _AqaratAppState();
+}
+
+class _AqaratAppState extends State<AqaratApp> {
+  bool darkMode = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTheme();
+  }
+
+  Future<void> _loadTheme() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (mounted) setState(() => darkMode = prefs.getBool('dark_mode') ?? false);
+  }
+
+  Future<void> _toggleTheme() async {
+    setState(() => darkMode = !darkMode);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('dark_mode', darkMode);
+  }
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -91,15 +117,21 @@ class AqaratApp extends StatelessWidget {
       ),
       fontFamily: 'Arial',
     ),
-    themeMode: ThemeMode.system,
+    themeMode: darkMode ? ThemeMode.dark : ThemeMode.light,
     builder: (context, child) =>
         Directionality(textDirection: .rtl, child: child ?? const SizedBox()),
-    home: const HomePage(),
+    home: HomePage(isDarkMode: darkMode, onToggleTheme: _toggleTheme),
   );
 }
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  const HomePage({
+    required this.isDarkMode,
+    required this.onToggleTheme,
+    super.key,
+  });
+  final bool isDarkMode;
+  final VoidCallback onToggleTheme;
   @override
   State<HomePage> createState() => _HomePageState();
 }
@@ -407,7 +439,26 @@ class _HomePageState extends State<HomePage> {
           ),
         ],
       ),
+      bottom: paidAds.isEmpty
+          ? null
+          : PreferredSize(
+              preferredSize: const Size.fromHeight(150),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
+                child: _PaidAdsStrip(ads: paidAds, onTap: _openPaidAd),
+              ),
+            ),
       actions: [
+        IconButton(
+          tooltip: widget.isDarkMode ? 'الوضع النهاري' : 'الوضع الليلي',
+          onPressed: widget.onToggleTheme,
+          icon: Icon(
+            widget.isDarkMode
+                ? Icons.light_mode_outlined
+                : Icons.dark_mode_outlined,
+            color: teal,
+          ),
+        ),
         if (configured)
           Stack(
             children: [
@@ -491,10 +542,6 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           const SizedBox(height: 14),
-          if (paidAds.isNotEmpty) ...[
-            _PaidAdsStrip(ads: paidAds, onTap: _openPaidAd),
-            const SizedBox(height: 14),
-          ],
           _CategoryTabs(
             selected: propertyType,
             onSelected: (value) {
@@ -589,10 +636,45 @@ class _HomePageState extends State<HomePage> {
   );
 }
 
-class _PaidAdsStrip extends StatelessWidget {
+class _PaidAdsStrip extends StatefulWidget {
   const _PaidAdsStrip({required this.ads, required this.onTap});
   final List<PaidAd> ads;
   final ValueChanged<PaidAd> onTap;
+
+  @override
+  State<_PaidAdsStrip> createState() => _PaidAdsStripState();
+}
+
+class _PaidAdsStripState extends State<_PaidAdsStrip> {
+  final controller = ScrollController();
+  Timer? timer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          !controller.hasClients ||
+          controller.position.maxScrollExtent <= 0) {
+        return;
+      }
+      controller.jumpTo(controller.position.maxScrollExtent);
+      timer = Timer.periodic(const Duration(milliseconds: 45), (_) {
+        if (!controller.hasClients) return;
+        final next = controller.offset - 1.0;
+        controller.jumpTo(
+          next <= 0 ? controller.position.maxScrollExtent : next,
+        );
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => Column(
@@ -607,16 +689,17 @@ class _PaidAdsStrip extends StatelessWidget {
         height: 126,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          reverse: true,
-          itemCount: ads.length,
+          reverse: false,
+          controller: controller,
+          itemCount: widget.ads.length,
           separatorBuilder: (_, _) => const SizedBox(width: 10),
           itemBuilder: (_, index) {
-            final ad = ads[index];
+            final ad = widget.ads[index];
             return SizedBox(
               width: 285,
               child: InkWell(
                 borderRadius: BorderRadius.circular(18),
-                onTap: () => onTap(ad),
+                onTap: () => widget.onTap(ad),
                 child: Card(
                   margin: EdgeInsets.zero,
                   elevation: 0,

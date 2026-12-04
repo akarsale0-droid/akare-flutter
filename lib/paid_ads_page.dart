@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:image_picker/image_picker.dart';
 
 import 'models.dart';
 import 'services.dart';
@@ -196,13 +197,14 @@ class _PaidAdDialog extends StatefulWidget {
 class _PaidAdDialogState extends State<_PaidAdDialog> {
   late final TextEditingController title;
   late final TextEditingController description;
-  late final TextEditingController imageUrl;
   late final TextEditingController targetUrl;
   late final TextEditingController order;
   late final TextEditingController startsAt;
   late final TextEditingController endsAt;
   late String platform;
   late bool active;
+  XFile? selectedImage;
+  String? savedImageUrl;
   bool saving = false;
 
   @override
@@ -211,7 +213,7 @@ class _PaidAdDialogState extends State<_PaidAdDialog> {
     final ad = widget.ad;
     title = TextEditingController(text: ad?.title ?? '');
     description = TextEditingController(text: ad?.description ?? '');
-    imageUrl = TextEditingController(text: ad?.imageUrl ?? '');
+    savedImageUrl = ad?.imageUrl;
     targetUrl = TextEditingController(text: ad?.targetUrl ?? '');
     order = TextEditingController(text: '${ad?.sortOrder ?? 0}');
     startsAt = TextEditingController(text: _dateText(ad?.startsAt));
@@ -225,12 +227,20 @@ class _PaidAdDialogState extends State<_PaidAdDialog> {
       : '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
   DateTime? _parseDate(String value) => DateTime.tryParse(value.trim());
 
+  Future<void> _pickImage() async {
+    final image = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 82,
+      maxWidth: 1600,
+    );
+    if (image != null && mounted) setState(() => selectedImage = image);
+  }
+
   @override
   void dispose() {
     for (final controller in [
       title,
       description,
-      imageUrl,
       targetUrl,
       order,
       startsAt,
@@ -245,11 +255,15 @@ class _PaidAdDialogState extends State<_PaidAdDialog> {
     if (title.text.trim().length < 2 || targetUrl.text.trim().isEmpty) return;
     setState(() => saving = true);
     try {
+      var imageUrl = savedImageUrl;
+      if (selectedImage != null) {
+        imageUrl = await uploadPaidAdImage(selectedImage!);
+      }
       await savePaidAd(
         id: widget.ad?.id,
         title: title.text,
         description: description.text,
-        imageUrl: imageUrl.text,
+        imageUrl: imageUrl,
         targetUrl: targetUrl.text,
         platform: platform,
         sortOrder: int.tryParse(order.text.trim()) ?? 0,
@@ -286,13 +300,35 @@ class _PaidAdDialogState extends State<_PaidAdDialog> {
               controller: description,
               decoration: const InputDecoration(labelText: 'وصف مختصر'),
             ),
-            TextField(
-              controller: imageUrl,
-              decoration: const InputDecoration(
-                labelText: 'رابط صورة الإعلان (اختياري)',
+            Align(
+              alignment: Alignment.centerRight,
+              child: OutlinedButton.icon(
+                onPressed: saving ? null : _pickImage,
+                icon: const Icon(Icons.photo_library_outlined),
+                label: Text(
+                  selectedImage == null
+                      ? 'اختيار صورة من الجهاز'
+                      : 'تم اختيار صورة جديدة',
+                ),
               ),
-              keyboardType: TextInputType.url,
             ),
+            if ((savedImageUrl ?? '').isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 8, bottom: 4),
+                child: SizedBox(
+                  height: 72,
+                  width: double.infinity,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Image.network(
+                      savedImageUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) =>
+                          const Icon(Icons.image_outlined),
+                    ),
+                  ),
+                ),
+              ),
             TextField(
               controller: targetUrl,
               decoration: const InputDecoration(

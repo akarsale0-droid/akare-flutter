@@ -51,3 +51,31 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Build debug APK
+        run: |
+          flutter build apk --debug \
+            --dart-define=SUPABASE_URL="${{ secrets.SUPABASE_URL }}" \
+            --dart-define=SUPABASE_ANON_KEY="${{ secrets.SUPABASE_ANON_KEY }}"
+
+      - name: Upload debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aqarat-android-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Create compressed source archive
+        run: |
+          zip -r aqarat-project-source-latest.zip . \
+            -x '.git/*' '.dart_tool/*' 'build/*' 'android/.gradle/*' \
+            'ios/Pods/*' 'macos/Pods/*' '*.apk' '*.zip'
+
+      - name: Upload compressed source archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: aqarat-project-source-latest
+          path: aqarat-project-source-latest.zip
+          if-no-files-found: error
+          retention-days: 14

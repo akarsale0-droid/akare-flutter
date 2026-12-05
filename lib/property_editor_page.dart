@@ -4,9 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'models.dart';
 import 'services.dart';
 
-const editorTeal = Color(0xff087f75);
-const editorInk = Color(0xff173b37);
-const editorBackground = Color(0xfff6f9f8);
+const editorTeal = Color(0xff087f70);
+const editorInk = Color(0xff173f38);
+const editorBackground = Color(0xffe3f2ee);
 
 class PropertyEditorPage extends StatefulWidget {
   const PropertyEditorPage({this.property, super.key});
@@ -470,7 +470,7 @@ class _ImagesSection extends StatelessWidget {
       if (existingImages.isEmpty && selectedFiles.isEmpty)
         const Text(
           'لم تتم إضافة صور بعد.',
-          style: TextStyle(color: Color(0xff71847f)),
+          style: TextStyle(color: Color(0xff788783)),
         ),
       Wrap(
         spacing: 10,
@@ -518,7 +518,7 @@ class _ImageThumb extends StatelessWidget {
         child: SizedBox(
           width: 110,
           height: 90,
-          child: ColoredBox(color: const Color(0xffdcefea), child: image),
+          child: ColoredBox(color: const Color(0xffe3f2ee), child: image),
         ),
       ),
       Positioned(

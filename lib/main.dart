@@ -12,9 +12,10 @@ import 'services.dart';
 import 'admin_page.dart';
 import 'paid_ads_page.dart';
 
-const teal = Color(0xff087f75);
-const ink = Color(0xff173b37);
-const background = Color(0xfff6f9f8);
+const teal = Color(0xff087f70);
+const gold = Color(0xffd6b66a);
+const ink = Color(0xff173f38);
+const background = Color(0xffe3f2ee);
 const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
@@ -105,20 +106,26 @@ class _AqaratAppState extends State<AqaratApp> {
     title: 'عقارك عنا',
     theme: ThemeData(
       useMaterial3: true,
-      scaffoldBackgroundColor: background,
-      colorScheme: ColorScheme.fromSeed(seedColor: teal),
+      colorScheme: const ColorScheme.light(
+        primary: Color(0xff087f70),
+        secondary: Color(0xffd6b66a),
+        surface: Colors.white,
+        onSurface: Color(0xff173f38),
+      ),
+      scaffoldBackgroundColor: Color(0xffe3f2ee),
+      cardColor: Colors.white,
       fontFamily: 'Arial',
     ),
     darkTheme: ThemeData(
       useMaterial3: true,
       colorScheme: const ColorScheme.dark(
-        primary: Color(0xff31c7b5),
-        secondary: Color(0xff9cc9c0),
-        surface: Color(0xff142624),
-        onSurface: Color(0xffe6f5f1),
+        primary: Color(0xff087f70),
+        secondary: Color(0xffd6b66a),
+        surface: Color(0xff092e2b),
+        onSurface: Colors.white,
       ),
-      scaffoldBackgroundColor: Color(0xff0b1716),
-      cardColor: Color(0xff142624),
+      scaffoldBackgroundColor: Color(0xff092e2b),
+      cardColor: Colors.white,
       fontFamily: 'Arial',
     ),
     themeMode: darkMode ? ThemeMode.dark : ThemeMode.light,
@@ -291,7 +298,7 @@ class _HomePageState extends State<HomePage> {
                       ...offers.map(
                         (property) => ListTile(
                           leading: const CircleAvatar(
-                            backgroundColor: Color(0xffdcefea),
+                            backgroundColor: Color(0xffe3f2ee),
                             child: Icon(
                               Icons.notifications_active_outlined,
                               color: teal,
@@ -952,7 +959,7 @@ class PropertyCard extends StatelessWidget {
                     Text(
                       formatPrice(property.oldPrice!, property.currency),
                       style: const TextStyle(
-                        color: Color(0xff8b9995),
+                        color: Color(0xff788783),
                         decoration: TextDecoration.lineThrough,
                         fontSize: 11,
                       ),
@@ -975,7 +982,7 @@ class PropertyCard extends StatelessWidget {
                     textDirection: .rtl,
                     textAlign: TextAlign.right,
                     style: const TextStyle(
-                      color: Color(0xff71847f),
+                      color: Color(0xff788783),
                       fontSize: 12,
                     ),
                   ),
@@ -990,7 +997,7 @@ class PropertyCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
                 child: property.images.isEmpty
                     ? Container(
-                        color: const Color(0xffdcefea),
+                        color: const Color(0xffe3f2ee),
                         child: const Icon(
                           Icons.home_work_outlined,
                           color: teal,
@@ -1168,7 +1175,7 @@ class _PropertyPageState extends State<PropertyPage> {
             Container(
               height: 180,
               decoration: BoxDecoration(
-                color: const Color(0xffdcefea),
+                color: const Color(0xffe3f2ee),
                 borderRadius: BorderRadius.circular(22),
               ),
               child: const Icon(

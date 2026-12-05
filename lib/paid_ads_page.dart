@@ -4,8 +4,8 @@ import 'package:image_picker/image_picker.dart';
 import 'models.dart';
 import 'services.dart';
 
-const _teal = Color(0xff087f75);
-const _ink = Color(0xff173b37);
+const _teal = Color(0xff087f70);
+const _ink = Color(0xff173f38);
 
 class PaidAdsPage extends StatefulWidget {
   const PaidAdsPage({super.key});
@@ -83,13 +83,13 @@ class _PaidAdsPageState extends State<PaidAdsPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xfff6f9f8),
+    backgroundColor: const Color(0xffe3f2ee),
     appBar: AppBar(
       title: const Text(
         'الإعلانات المدفوعة',
         style: TextStyle(color: _ink, fontWeight: FontWeight.w800),
       ),
-      backgroundColor: const Color(0xfff6f9f8),
+      backgroundColor: const Color(0xffe3f2ee),
       elevation: 0,
       actions: [
         IconButton(
@@ -153,7 +153,7 @@ class _AdTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(10),
           child: ad.imageUrl == null || ad.imageUrl!.isEmpty
               ? const ColoredBox(
-                  color: Color(0xffdcefea),
+                  color: Color(0xffe3f2ee),
                   child: Icon(Icons.campaign_outlined, color: _teal),
                 )
               : Image.network(

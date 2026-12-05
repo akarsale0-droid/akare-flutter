@@ -6,9 +6,9 @@ import 'comment_moderation_page.dart';
 import 'paid_ads_page.dart';
 import 'services.dart';
 
-const adminTeal = Color(0xff087f75);
-const adminInk = Color(0xff173b37);
-const adminBackground = Color(0xfff6f9f8);
+const adminTeal = Color(0xff087f70);
+const adminInk = Color(0xff173f38);
+const adminBackground = Color(0xffe3f2ee);
 
 class AdminPage extends StatefulWidget {
   const AdminPage({super.key});
@@ -315,7 +315,7 @@ class _AdminPropertyTile extends StatelessWidget {
                       ? 'مباع / مؤجر'
                       : (property.type == DealType.rent ? 'إيجار' : 'بيع'),
                   style: TextStyle(
-                    color: property.sold ? Colors.red : const Color(0xff71847f),
+                    color: property.sold ? Colors.red : const Color(0xff788783),
                     fontSize: 12,
                   ),
                 ),
@@ -335,7 +335,7 @@ class _AdminPropertyTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               child: property.images.isEmpty
                   ? const ColoredBox(
-                      color: Color(0xffdcefea),
+                      color: Color(0xffe3f2ee),
                       child: Icon(
                         Icons.home_work_outlined,
                         color: adminTeal,
@@ -423,7 +423,7 @@ class _AdminState extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Color(0xff71847f), height: 1.5),
+            style: const TextStyle(color: Color(0xff788783), height: 1.5),
           ),
           ?action,
         ],

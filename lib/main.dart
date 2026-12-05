@@ -932,9 +932,15 @@ class _DesignerCredit extends StatelessWidget {
 }
 
 class PropertyCard extends StatelessWidget {
-  const PropertyCard({required this.property, required this.onTap, super.key});
+  const PropertyCard({
+    required this.property,
+    required this.onTap,
+    this.isFavorite = false,
+    super.key,
+  });
   final Property property;
   final VoidCallback onTap;
+  final bool isFavorite;
 
   @override
   Widget build(BuildContext context) => Card(
@@ -956,17 +962,28 @@ class PropertyCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(
-                    property.title,
-                    textDirection: .rtl,
-                    textAlign: TextAlign.right,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: ink,
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          property.title,
+                          textDirection: .rtl,
+                          textAlign: TextAlign.right,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: ink,
+                          ),
+                        ),
+                      ),
+                      if (isFavorite)
+                        const Padding(
+                          padding: EdgeInsets.only(right: 5),
+                          child: Icon(Icons.favorite, color: gold, size: 20),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: 5),
                   Align(
@@ -1176,6 +1193,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
                   final property = properties[index];
                   return PropertyCard(
                     property: property,
+                    isFavorite: true,
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -1342,6 +1360,11 @@ class _PropertyPageState extends State<PropertyPage> {
   Widget build(BuildContext context) {
     final p = widget.property;
     final comments = data?.comments ?? const <PropertyComment>[];
+    final isFavorite =
+        data?.reactions.any(
+          (reaction) => reaction.type == ReactionType.favorite,
+        ) ??
+        false;
     return Scaffold(
       appBar: AppBar(
         title: const Text('تفاصيل العقار'),
@@ -1455,8 +1478,13 @@ class _PropertyPageState extends State<PropertyPage> {
                 ),
               ),
               OutlinedButton.icon(
-                onPressed: () => _react(ReactionType.favorite),
-                icon: const Icon(Icons.favorite_border),
+                onPressed: reacting
+                    ? null
+                    : () => _react(ReactionType.favorite),
+                icon: Icon(
+                  isFavorite ? Icons.favorite : Icons.favorite_border,
+                  color: isFavorite ? gold : null,
+                ),
                 label: const Text('مفضلة'),
               ),
               ...['👍', '❤️', '😂', '😮'].map(

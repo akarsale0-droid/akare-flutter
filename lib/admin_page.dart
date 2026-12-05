@@ -116,9 +116,9 @@ class _AdminPageState extends State<AdminPage> {
   Widget build(BuildContext context) {
     final denied = !loading && profile?.isAdmin != true;
     return Scaffold(
-      backgroundColor: adminBackground,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: adminBackground,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         title: const Text(
           'لوحة الإدارة',

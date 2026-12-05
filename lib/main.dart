@@ -458,18 +458,24 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      backgroundColor: background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       elevation: 0,
-      title: const Column(
+      title: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Text(
             'اكتشف منزلك القادم',
-            style: TextStyle(fontSize: 12, color: Color(0xff758a85)),
+            style: TextStyle(
+              fontSize: 12,
+              color: Theme.of(context).colorScheme.secondary,
+            ),
           ),
           Text(
             'عقارك عنا',
-            style: TextStyle(fontWeight: FontWeight.w800, color: ink),
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
           ),
         ],
       ),
@@ -942,8 +948,20 @@ class PropertyCard extends StatelessWidget {
                     child: Chip(
                       visualDensity: VisualDensity.compact,
                       label: Text(offerLabel(property)),
-                      labelStyle: const TextStyle(fontSize: 11, color: teal),
-                      backgroundColor: const Color(0xffe5f4f0),
+                      labelStyle: TextStyle(
+                        fontSize: 11,
+                        color: property.isFeatured || property.oldPrice != null
+                            ? gold
+                            : teal,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      backgroundColor:
+                          property.isFeatured || property.oldPrice != null
+                          ? gold.withAlpha(45)
+                          : const Color(0xffe3f2ee),
+                      side: property.isFeatured || property.oldPrice != null
+                          ? const BorderSide(color: gold)
+                          : BorderSide.none,
                     ),
                   ),
                   const SizedBox(height: 7),
@@ -1151,7 +1169,7 @@ class _PropertyPageState extends State<PropertyPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('تفاصيل العقار'),
-        backgroundColor: background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
       ),
       body: ListView(
@@ -1391,7 +1409,7 @@ class _AuthPageState extends State<AuthPage> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: Text(register ? 'إنشاء حساب' : 'تسجيل الدخول'),
-      backgroundColor: background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       elevation: 0,
     ),
     body: Center(

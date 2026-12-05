@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'models.dart';
 import 'services.dart';
 
-const moderationTeal = Color(0xff087f75);
-const moderationInk = Color(0xff173b37);
+const moderationTeal = Color(0xff087f70);
+const moderationInk = Color(0xff173f38);
 
 class CommentModerationPage extends StatefulWidget {
   const CommentModerationPage({super.key});

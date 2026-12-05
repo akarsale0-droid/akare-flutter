@@ -56,7 +56,7 @@ on conflict (id) do nothing;
 create or replace function public.is_admin()
 returns boolean
 language sql
-security invoker
+security definer
 stable
 set search_path = ''
 as $$
@@ -66,8 +66,8 @@ as $$
   );
 $$;
 
-revoke all on function public.is_admin() from public, anon, authenticated;
-grant execute on function public.is_admin() to authenticated;
+revoke all on function public.is_admin() from public;
+grant execute on function public.is_admin() to anon, authenticated;
 
 alter table public.profiles enable row level security;
 alter table public.properties enable row level security;

@@ -78,6 +78,28 @@ Future<Property?> fetchProperty(String id) async {
   return row == null ? null : Property.fromMap(Map<String, dynamic>.from(row));
 }
 
+Future<List<Property>> fetchFavoriteProperties() async {
+  final userId = supabase.auth.currentUser?.id;
+  if (userId == null) return const [];
+  final reactions = await supabase
+      .from('property_reactions')
+      .select('property_id')
+      .eq('user_id', userId)
+      .eq('reaction_type', 'favorite');
+  final ids = (reactions as List)
+      .map((row) => (row as Map)['property_id'] as String)
+      .toList();
+  if (ids.isEmpty) return const [];
+  final rows = await supabase
+      .from('properties')
+      .select()
+      .inFilter('id', ids)
+      .order('created_at', ascending: false);
+  return (rows as List)
+      .map((row) => Property.fromMap(Map<String, dynamic>.from(row)))
+      .toList();
+}
+
 Future<Profile?> fetchProfile(String userId) async {
   final row = await supabase
       .from('profiles')

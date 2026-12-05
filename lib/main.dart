@@ -505,6 +505,17 @@ class _HomePageState extends State<HomePage> {
             ),
       actions: [
         IconButton(
+          tooltip: 'المفضلة',
+          onPressed: () async {
+            await Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const FavoritesPage()),
+            );
+            _load();
+          },
+          icon: const Icon(Icons.favorite_border, color: teal),
+        ),
+        IconButton(
           tooltip: widget.isDarkMode ? 'الوضع النهاري' : 'الوضع الليلي',
           onPressed: widget.onToggleTheme,
           icon: Icon(
@@ -1067,6 +1078,116 @@ class PropertyCard extends StatelessWidget {
       ),
     ),
   );
+}
+
+class FavoritesPage extends StatefulWidget {
+  const FavoritesPage({super.key});
+
+  @override
+  State<FavoritesPage> createState() => _FavoritesPageState();
+}
+
+class _FavoritesPageState extends State<FavoritesPage> {
+  List<Property> properties = const [];
+  bool loading = true;
+  String? error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      loading = true;
+      error = null;
+    });
+    try {
+      properties =
+          supabaseUrl.startsWith('https://') && supabaseAnonKey.isNotEmpty
+          ? await fetchFavoriteProperties()
+          : const [];
+    } catch (e) {
+      error = e.toString().replaceFirst('Exception: ', '');
+    }
+    if (mounted) setState(() => loading = false);
+  }
+
+  Future<void> _openAuth() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const AuthPage()),
+    );
+    _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final signedIn =
+        supabaseUrl.startsWith('https://') &&
+        supabaseAnonKey.isNotEmpty &&
+        supabase.auth.currentUser != null;
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('المفضلة'),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        elevation: 0,
+      ),
+      body: RefreshIndicator(
+        onRefresh: _load,
+        child: loading
+            ? const Center(child: CircularProgressIndicator(color: teal))
+            : error != null
+            ? ListView(
+                padding: const EdgeInsets.all(24),
+                children: [
+                  _StateBox(title: 'تعذر تحميل المفضلة', message: error!),
+                ],
+              )
+            : !signedIn
+            ? ListView(
+                padding: const EdgeInsets.all(24),
+                children: [
+                  _StateBox(
+                    title: 'سجّل الدخول لحفظ المفضلة',
+                    message: 'يمكنك تصفح العقارات كزائر، ثم تسجيل الدخول للاحتفاظ بقائمتك على أجهزتك.',
+                    action: FilledButton(
+                      onPressed: _openAuth,
+                      child: const Text('تسجيل الدخول'),
+                    ),
+                  ),
+                ],
+              )
+            : properties.isEmpty
+            ? ListView(
+                padding: const EdgeInsets.all(24),
+                children: const [
+                  _StateBox(
+                    title: 'لا توجد عقارات مفضلة',
+                    message: 'اضغط رمز القلب في صفحة أي عقار ليظهر هنا لاحقًا.',
+                  ),
+                ],
+              )
+            : ListView.builder(
+                padding: const EdgeInsets.fromLTRB(18, 18, 18, 32),
+                itemCount: properties.length,
+                itemBuilder: (_, index) {
+                  final property = properties[index];
+                  return PropertyCard(
+                    property: property,
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => PropertyPage(property: property),
+                      ),
+                    ).then((_) => _load()),
+                  );
+                },
+              ),
+      ),
+    );
+  }
 }
 
 class PropertyPage extends StatefulWidget {

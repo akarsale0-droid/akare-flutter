@@ -327,7 +327,7 @@ class _AdminPropertyTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  formatPrice(property.price),
+                  formatPrice(property.price, property.currency),
                   style: const TextStyle(
                     color: adminTeal,
                     fontWeight: FontWeight.bold,

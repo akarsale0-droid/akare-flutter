@@ -7,6 +7,7 @@ class Property {
     required this.id,
     required this.title,
     required this.price,
+    this.currency = 'usd',
     required this.city,
     required this.area,
     required this.rooms,
@@ -28,6 +29,7 @@ class Property {
   final String id;
   final String title;
   final num price;
+  final String currency;
   final String? city;
   final num? area;
   final int? rooms;
@@ -49,6 +51,7 @@ class Property {
     id: map['id'] as String,
     title: map['title'] as String? ?? '',
     price: map['price'] as num? ?? 0,
+    currency: map['price_currency'] as String? ?? 'usd',
     city: map['city'] as String?,
     area: map['area'] as num?,
     rooms: (map['rooms'] as num?)?.toInt(),
@@ -206,4 +209,5 @@ class Profile {
   );
 }
 
-String formatPrice(num price) => '${price.toStringAsFixed(0)} \$';
+String formatPrice(num price, [String currency = 'usd']) =>
+    '${price.toStringAsFixed(0)} ${currency == 'syp' ? 'ل.س' : '\$'}';

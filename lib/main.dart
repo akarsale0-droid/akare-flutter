@@ -111,10 +111,14 @@ class _AqaratAppState extends State<AqaratApp> {
     ),
     darkTheme: ThemeData(
       useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: teal,
-        brightness: Brightness.dark,
+      colorScheme: const ColorScheme.dark(
+        primary: Color(0xff31c7b5),
+        secondary: Color(0xff9cc9c0),
+        surface: Color(0xff142624),
+        onSurface: Color(0xffe6f5f1),
       ),
+      scaffoldBackgroundColor: Color(0xff0b1716),
+      cardColor: Color(0xff142624),
       fontFamily: 'Arial',
     ),
     themeMode: darkMode ? ThemeMode.dark : ThemeMode.light,
@@ -960,7 +964,7 @@ class PropertyCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 7),
                   Text(
-                    formatPrice(property.price),
+                    formatPrice(property.price, property.currency),
                     style: const TextStyle(
                       fontSize: 15,
                       color: teal,
@@ -969,7 +973,7 @@ class PropertyCard extends StatelessWidget {
                   ),
                   if (property.oldPrice != null)
                     Text(
-                      formatPrice(property.oldPrice!),
+                      formatPrice(property.oldPrice!, property.currency),
                       style: const TextStyle(
                         color: Color(0xff8b9995),
                         decoration: TextDecoration.lineThrough,
@@ -1082,7 +1086,7 @@ class _PropertyPageState extends State<PropertyPage> {
     final p = widget.property;
     final text = [
       p.title,
-      'السعر: ${formatPrice(p.price)}',
+      'السعر: ${formatPrice(p.price, p.currency)}',
       'النوع: ${p.propertyType}',
       if (p.city != null) 'المدينة: ${p.city}',
       if (p.contactPhone != null) 'التواصل: ${p.contactPhone}',
@@ -1180,7 +1184,7 @@ class _PropertyPageState extends State<PropertyPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            formatPrice(p.price),
+            formatPrice(p.price, p.currency),
             style: const TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,

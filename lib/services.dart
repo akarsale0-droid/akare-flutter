@@ -230,6 +230,7 @@ Future<String> saveProperty({
   String? id,
   required String title,
   required num price,
+  String currency = 'usd',
   String? city,
   num? area,
   int? rooms,
@@ -244,10 +245,12 @@ Future<String> saveProperty({
   bool isFeatured = false,
   num? oldPrice,
   bool isPublished = true,
+  DateTime? publishedAt,
 }) async {
   final payload = <String, dynamic>{
     'title': title.trim(),
     'price': price,
+    'price_currency': currency,
     'city': city?.trim().isEmpty == true ? null : city?.trim(),
     'area': area,
     'rooms': rooms,
@@ -266,6 +269,7 @@ Future<String> saveProperty({
     'is_featured': isFeatured,
     'old_price': oldPrice,
     'is_published': isPublished,
+    'created_at': publishedAt?.toUtc().toIso8601String(),
   };
 
   if (id != null) {

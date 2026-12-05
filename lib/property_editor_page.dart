@@ -32,6 +32,8 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
   final selectedFiles = <XFile>[];
   late DealType type;
   late String propertyType;
+  late String currency;
+  late DateTime publishedAt;
   late bool sold;
   late bool featured;
   late bool published;
@@ -56,6 +58,8 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
     existingImages = [...p?.images ?? const []];
     type = p?.type ?? DealType.sale;
     propertyType = p?.propertyType ?? 'apartment';
+    currency = p?.currency ?? 'usd';
+    publishedAt = p?.createdAt ?? DateTime.now();
     sold = p?.sold ?? false;
     featured = p?.isFeatured ?? false;
     published = p?.isPublished ?? true;
@@ -85,6 +89,26 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
     if (files.isNotEmpty) setState(() => selectedFiles.addAll(files));
   }
 
+  Future<void> choosePublishedDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: publishedAt,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now().add(const Duration(days: 3650)),
+    );
+    if (picked != null) {
+      setState(() {
+        publishedAt = DateTime(
+          picked.year,
+          picked.month,
+          picked.day,
+          publishedAt.hour,
+          publishedAt.minute,
+        );
+      });
+    }
+  }
+
   Future<void> save() async {
     if (!formKey.currentState!.validate()) return;
     setState(() {
@@ -102,6 +126,7 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
         id: widget.property?.id,
         title: title.text,
         price: num.parse(price.text),
+        currency: currency,
         city: city.text,
         area: num.tryParse(area.text),
         rooms: int.tryParse(rooms.text),
@@ -116,6 +141,7 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
         isFeatured: featured,
         oldPrice: num.tryParse(oldPrice.text),
         isPublished: published,
+        publishedAt: publishedAt,
       );
       if (selectedFiles.isNotEmpty) {
         final uploaded = await uploadPropertyImages(selectedFiles);
@@ -124,6 +150,7 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
           id: id,
           title: title.text,
           price: num.parse(price.text),
+          currency: currency,
           city: city.text,
           area: num.tryParse(area.text),
           rooms: int.tryParse(rooms.text),
@@ -138,6 +165,7 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
           isFeatured: featured,
           oldPrice: num.tryParse(oldPrice.text),
           isPublished: published,
+          publishedAt: publishedAt,
         );
       }
       if (removed.isNotEmpty) await deletePropertyImages(removed);
@@ -152,19 +180,22 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
   InputDecoration inputDecoration(String label) => InputDecoration(
     labelText: label,
     filled: true,
-    fillColor: Colors.white,
+    fillColor: Theme.of(context).colorScheme.surface,
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
   );
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: editorBackground,
+    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
     appBar: AppBar(
-      backgroundColor: editorBackground,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       elevation: 0,
       title: Text(
         editing ? 'تعديل العقار' : 'إضافة عقار',
-        style: const TextStyle(color: editorInk, fontWeight: FontWeight.w800),
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.onSurface,
+          fontWeight: FontWeight.w800,
+        ),
       ),
     ),
     body: Center(
@@ -214,6 +245,22 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                initialValue: currency,
+                decoration: inputDecoration('عملة السعر'),
+                items: const [
+                  DropdownMenuItem(
+                    value: 'usd',
+                    child: Text('دولار أمريكي (USD)'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'syp',
+                    child: Text('ليرة سورية (ل.س)'),
+                  ),
+                ],
+                onChanged: (v) => setState(() => currency = v ?? 'usd'),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
@@ -275,6 +322,14 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
                 controller: oldPrice,
                 keyboardType: TextInputType.number,
                 decoration: inputDecoration('السعر السابق (اختياري للتخفيض)'),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: saving ? null : choosePublishedDate,
+                icon: const Icon(Icons.calendar_month_outlined),
+                label: Text(
+                  'تاريخ النشر: ${publishedAt.year.toString().padLeft(4, '0')}-${publishedAt.month.toString().padLeft(2, '0')}-${publishedAt.day.toString().padLeft(2, '0')}',
+                ),
               ),
               const SizedBox(height: 12),
               Row(

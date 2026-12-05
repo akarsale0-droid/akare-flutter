@@ -913,37 +913,14 @@ class PropertyCard extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         child: Row(
           children: [
-            SizedBox(
-              width: 112,
-              height: 100,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: property.images.isEmpty
-                    ? Container(
-                        color: const Color(0xffdcefea),
-                        child: const Icon(
-                          Icons.home_work_outlined,
-                          color: teal,
-                          size: 34,
-                        ),
-                      )
-                    : Image.network(
-                        property.images.first,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => const Icon(
-                          Icons.image_not_supported_outlined,
-                          color: teal,
-                        ),
-                      ),
-              ),
-            ),
-            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
                     property.title,
+                    textDirection: .rtl,
+                    textAlign: TextAlign.right,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -995,12 +972,39 @@ class PropertyCard extends StatelessWidget {
                   const SizedBox(height: 5),
                   Text(
                     '${property.city ?? 'غير محدد'} • ${property.type == DealType.rent ? 'إيجار' : 'بيع'}',
+                    textDirection: .rtl,
+                    textAlign: TextAlign.right,
                     style: const TextStyle(
                       color: Color(0xff71847f),
                       fontSize: 12,
                     ),
                   ),
                 ],
+              ),
+            ),
+            const SizedBox(width: 14),
+            SizedBox(
+              width: 112,
+              height: 100,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: property.images.isEmpty
+                    ? Container(
+                        color: const Color(0xffdcefea),
+                        child: const Icon(
+                          Icons.home_work_outlined,
+                          color: teal,
+                          size: 34,
+                        ),
+                      )
+                    : Image.network(
+                        property.images.first,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => const Icon(
+                          Icons.image_not_supported_outlined,
+                          color: teal,
+                        ),
+                      ),
               ),
             ),
           ],

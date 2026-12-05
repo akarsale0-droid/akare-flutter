@@ -287,37 +287,14 @@ class _AdminPropertyTile extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       child: Row(
         children: [
-          SizedBox(
-            width: 92,
-            height: 82,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: property.images.isEmpty
-                  ? const ColoredBox(
-                      color: Color(0xffdcefea),
-                      child: Icon(
-                        Icons.home_work_outlined,
-                        color: adminTeal,
-                        size: 30,
-                      ),
-                    )
-                  : Image.network(
-                      property.images.first,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const Icon(
-                        Icons.broken_image_outlined,
-                        color: adminTeal,
-                      ),
-                    ),
-            ),
-          ),
-          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
                   property.title,
+                  textDirection: TextDirection.rtl,
+                  textAlign: TextAlign.right,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -348,6 +325,31 @@ class _AdminPropertyTile extends StatelessWidget {
                     style: TextStyle(color: Colors.orange, fontSize: 12),
                   ),
               ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          SizedBox(
+            width: 92,
+            height: 82,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: property.images.isEmpty
+                  ? const ColoredBox(
+                      color: Color(0xffdcefea),
+                      child: Icon(
+                        Icons.home_work_outlined,
+                        color: adminTeal,
+                        size: 30,
+                      ),
+                    )
+                  : Image.network(
+                      property.images.first,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const Icon(
+                        Icons.broken_image_outlined,
+                        color: adminTeal,
+                      ),
+                    ),
             ),
           ),
           IconButton(

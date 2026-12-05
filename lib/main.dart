@@ -62,6 +62,21 @@ String offerLabel(Property property) {
   return 'عرض جديد';
 }
 
+String propertyCardSummary(Property property) {
+  final details = <String>[
+    if (property.area != null) '${property.area!.toStringAsFixed(0)} م²',
+    if (property.rooms != null) '${property.rooms} غرف',
+  ];
+  final description = property.description?.trim().replaceAll(
+    RegExp(r'\s+'),
+    ' ',
+  );
+  if (description != null && description.isNotEmpty) {
+    details.add(description);
+  }
+  return details.join(' • ');
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (supabaseUrl.startsWith('https://') && supabaseAnonKey.isNotEmpty) {
@@ -1004,6 +1019,21 @@ class PropertyCard extends StatelessWidget {
                       fontSize: 12,
                     ),
                   ),
+                  if (propertyCardSummary(property).isNotEmpty) ...[
+                    const SizedBox(height: 5),
+                    Text(
+                      propertyCardSummary(property),
+                      textDirection: .rtl,
+                      textAlign: TextAlign.right,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xff526864),
+                        fontSize: 12,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

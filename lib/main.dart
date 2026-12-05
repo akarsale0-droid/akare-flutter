@@ -1080,6 +1080,7 @@ class _PropertyPageState extends State<PropertyPage> {
   ({List<PropertyReaction> reactions, List<PropertyComment> comments})? data;
   final comment = TextEditingController();
   String? message;
+  bool reacting = false;
 
   @override
   void initState() {
@@ -1099,15 +1100,39 @@ class _PropertyPageState extends State<PropertyPage> {
   }
 
   Future<void> _react(ReactionType type, [String? emoji]) async {
+    if (reacting) return;
+    setState(() {
+      reacting = true;
+      message = null;
+    });
     try {
       await toggleReaction(
         propertyId: widget.property.id,
         type: type,
         emoji: emoji,
       );
-      _load();
+      await _load();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              type == ReactionType.emoji
+                  ? 'تم تسجيل تفاعلك $emoji'
+                  : type == ReactionType.like
+                  ? 'تم تسجيل الإعجاب'
+                  : 'تم تحديث المفضلة',
+            ),
+          ),
+        );
+      }
     } catch (e) {
-      setState(() => message = e.toString());
+      if (mounted) {
+        setState(() => message = e.toString().replaceFirst('Exception: ', ''));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message!)));
+      }
+    } finally {
+      if (mounted) setState(() => reacting = false);
     }
   }
 
@@ -1315,7 +1340,9 @@ class _PropertyPageState extends State<PropertyPage> {
               ),
               ...['👍', '❤️', '😂', '😮'].map(
                 (emoji) => IconButton(
-                  onPressed: () => _react(ReactionType.emoji, emoji),
+                  onPressed: reacting
+                      ? null
+                      : () => _react(ReactionType.emoji, emoji),
                   icon: Text(emoji, style: const TextStyle(fontSize: 22)),
                 ),
               ),

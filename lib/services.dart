@@ -118,7 +118,17 @@ Future<void> toggleReaction({
   required ReactionType type,
   String? emoji,
 }) async {
-  final userId = supabase.auth.currentUser?.id;
+  var userId = supabase.auth.currentUser?.id;
+  if (userId == null) {
+    try {
+      final response = await supabase.auth.signInAnonymously();
+      userId = response.user?.id;
+    } on AuthException {
+      throw Exception(
+        'تعذر إنشاء جلسة التفاعل للزائر. سجّل الدخول أو فعّل Anonymous Sign-ins في Supabase.',
+      );
+    }
+  }
   if (userId == null) throw Exception('سجّل الدخول أولاً لإضافة تفاعل.');
   final typeName = switch (type) {
     ReactionType.like => 'like',

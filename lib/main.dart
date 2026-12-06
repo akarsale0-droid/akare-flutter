@@ -714,30 +714,62 @@ class _PaidAdsStrip extends StatefulWidget {
 class _PaidAdsStripState extends State<_PaidAdsStrip> {
   final controller = ScrollController();
   Timer? timer;
+  int startAttempt = 0;
 
   @override
   void initState() {
     super.initState();
+    _scheduleAutoScroll();
+  }
+
+  @override
+  void didUpdateWidget(covariant _PaidAdsStrip oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.ads.length != widget.ads.length ||
+        oldWidget.ads.map((ad) => ad.id).join() !=
+            widget.ads.map((ad) => ad.id).join()) {
+      _stopAutoScroll();
+      _scheduleAutoScroll();
+    }
+  }
+
+  void _scheduleAutoScroll() {
+    final attempt = ++startAttempt;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted ||
-          !controller.hasClients ||
-          controller.position.maxScrollExtent <= 0) {
-        return;
-      }
-      controller.jumpTo(controller.position.maxScrollExtent);
-      timer = Timer.periodic(const Duration(milliseconds: 45), (_) {
-        if (!controller.hasClients) return;
-        final next = controller.offset - 1.0;
-        controller.jumpTo(
-          next <= 0 ? controller.position.maxScrollExtent : next,
-        );
-      });
+      if (!mounted || attempt != startAttempt) return;
+      _startAutoScrollIfReady();
     });
+  }
+
+  void _startAutoScrollIfReady() {
+    if (!mounted || !controller.hasClients) return;
+    final position = controller.position;
+    if (!position.hasContentDimensions || position.maxScrollExtent <= 0) {
+      // Images and asynchronously-built ad cards may need another frame.
+      Future<void>.delayed(const Duration(milliseconds: 250), () {
+        if (mounted) _startAutoScrollIfReady();
+      });
+      return;
+    }
+    if (timer != null) return;
+    controller.jumpTo(position.maxScrollExtent);
+    timer = Timer.periodic(const Duration(milliseconds: 45), (_) {
+      if (!mounted || !controller.hasClients) return;
+      final max = controller.position.maxScrollExtent;
+      if (max <= 0) return;
+      final next = controller.offset - 1.0;
+      controller.jumpTo(next <= 0 ? max : next);
+    });
+  }
+
+  void _stopAutoScroll() {
+    timer?.cancel();
+    timer = null;
   }
 
   @override
   void dispose() {
-    timer?.cancel();
+    _stopAutoScroll();
     controller.dispose();
     super.dispose();
   }

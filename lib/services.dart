@@ -416,6 +416,7 @@ Future<int> createDemoProperties() async {
       'images': [
         'https://images.unsplash.com/photo-1500382017468-9049fed6d8b6?w=1200',
       ],
+      'is_featured': false,
       'is_published': true,
       'is_demo': true,
     },
@@ -433,6 +434,7 @@ Future<int> createDemoProperties() async {
       'images': [
         'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1200',
       ],
+      'is_featured': false,
       'is_published': true,
       'is_demo': true,
     },

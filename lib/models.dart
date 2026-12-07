@@ -23,6 +23,7 @@ class Property {
     this.oldPrice,
     this.viewsCount = 0,
     this.isPublished = true,
+    this.isDemo = false,
     this.createdAt,
   });
 
@@ -45,6 +46,7 @@ class Property {
   final num? oldPrice;
   final int viewsCount;
   final bool isPublished;
+  final bool isDemo;
   final DateTime? createdAt;
 
   factory Property.fromMap(Map<String, dynamic> map) => Property(
@@ -67,6 +69,7 @@ class Property {
     oldPrice: map['old_price'] as num?,
     viewsCount: (map['views_count'] as num?)?.toInt() ?? 0,
     isPublished: map['is_published'] as bool? ?? true,
+    isDemo: map['is_demo'] as bool? ?? false,
     createdAt: DateTime.tryParse(map['created_at'] as String? ?? ''),
   );
 }

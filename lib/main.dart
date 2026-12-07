@@ -1039,6 +1039,18 @@ class PropertyCard extends StatelessWidget {
                           : BorderSide.none,
                     ),
                   ),
+                  if (property.isDemo)
+                    const Align(
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        'بيانات تجريبية',
+                        style: TextStyle(
+                          color: Colors.deepPurple,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
                   const SizedBox(height: 7),
                   Text(
                     formatPrice(property.price, property.currency),

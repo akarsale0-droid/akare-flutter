@@ -19,6 +19,7 @@ create table if not exists public.properties (
   contact_phone text,
   images text[] not null default '{}',
   sold boolean not null default false,
+  is_demo boolean not null default false,
   created_at timestamptz not null default now()
 );
 
@@ -26,6 +27,8 @@ create index if not exists properties_created_at_idx
   on public.properties (created_at desc);
 create index if not exists properties_type_created_at_idx
   on public.properties (type, created_at desc);
+create index if not exists properties_is_demo_idx
+  on public.properties (is_demo);
 
 create or replace function public.handle_new_user()
 returns trigger

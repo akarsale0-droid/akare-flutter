@@ -333,6 +333,110 @@ Future<void> deleteProperty(String id) async {
   } catch (_) {}
 }
 
+Future<int> createDemoProperties() async {
+  final existing = await supabase
+      .from('properties')
+      .select('id')
+      .eq('is_demo', true)
+      .limit(1);
+  if ((existing as List).isNotEmpty) {
+    throw Exception(
+      'البيانات التجريبية موجودة مسبقًا. احذفها أولًا ثم أعد الإنشاء.',
+    );
+  }
+  final demoRows = [
+    {
+      'title': 'شقة عصرية بإطلالة جميلة',
+      'price': 78000,
+      'price_currency': 'usd',
+      'city': 'دمشق - المزة',
+      'area': 145,
+      'rooms': 3,
+      'type': 'sale',
+      'property_type': 'apartment',
+      'description':
+          'شقة جاهزة للسكن، تشطيب ممتاز، قريبة من الخدمات والمواصلات.',
+      'contact_phone': '00963999999999',
+      'images': [
+        'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200',
+      ],
+      'is_featured': true,
+      'is_published': true,
+      'is_demo': true,
+    },
+    {
+      'title': 'فيلا عائلية مع حديقة',
+      'price': 220000,
+      'price_currency': 'usd',
+      'city': 'ريف دمشق - الصبورة',
+      'area': 420,
+      'rooms': 5,
+      'type': 'sale',
+      'property_type': 'villa',
+      'description':
+          'فيلا واسعة مع حديقة وموقف سيارات، مناسبة للعائلات والاستثمار.',
+      'contact_phone': '00963998888888',
+      'images': [
+        'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1200',
+      ],
+      'old_price': 245000,
+      'is_featured': true,
+      'is_published': true,
+      'is_demo': true,
+    },
+    {
+      'title': 'أرض استثمارية على الطريق الرئيسي',
+      'price': 950000000,
+      'price_currency': 'syp',
+      'city': 'ريف دمشق - الكسوة',
+      'area': 1200,
+      'type': 'sale',
+      'property_type': 'land',
+      'description':
+          'أرض مناسبة لمشروع تجاري أو سكني، موقع واضح وقابل للاستثمار.',
+      'contact_phone': '00963997777777',
+      'images': [
+        'https://images.unsplash.com/photo-1500382017468-9049fed6d8b6?w=1200',
+      ],
+      'is_published': true,
+      'is_demo': true,
+    },
+    {
+      'title': 'محل تجاري جاهز للعمل',
+      'price': 45000,
+      'price_currency': 'usd',
+      'city': 'دمشق - البرامكة',
+      'area': 85,
+      'type': 'rent',
+      'property_type': 'shop',
+      'description':
+          'محل على شارع حيوي، واجهة زجاجية وتجهيز مناسب لمختلف الأنشطة.',
+      'contact_phone': '00963996666666',
+      'images': [
+        'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1200',
+      ],
+      'is_published': true,
+      'is_demo': true,
+    },
+  ];
+  await supabase.from('properties').insert(demoRows);
+  return demoRows.length;
+}
+
+Future<int> deleteDemoProperties() async {
+  final rows = await supabase
+      .from('properties')
+      .select('id')
+      .eq('is_demo', true);
+  final ids = (rows as List)
+      .map((row) => (row as Map)['id'] as String)
+      .toList();
+  if (ids.isNotEmpty) {
+    await supabase.from('properties').delete().inFilter('id', ids);
+  }
+  return ids.length;
+}
+
 Future<void> updateSold(String id, bool sold) async {
   await supabase.from('properties').update({'sold': sold}).eq('id', id);
 }

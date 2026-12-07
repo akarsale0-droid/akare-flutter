@@ -106,6 +106,55 @@ class _AdminPageState extends State<AdminPage> {
     }
   }
 
+  Future<void> _createDemo() async {
+    try {
+      final count = await createDemoProperties();
+      await _load();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تمت إضافة $count عقارات تجريبية للعرض.')),
+        );
+      }
+    } catch (e) {
+      _showError(e.toString());
+    }
+  }
+
+  Future<void> _deleteDemo() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('حذف البيانات التجريبية'),
+        content: const Text(
+          'سيتم حذف البيانات الموسومة «بيانات تجريبية» فقط. لا يمكن التراجع عن العملية، ولن تتأثر العقارات الحقيقية.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            child: const Text('حذف البيانات التجريبية'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      final count = await deleteDemoProperties();
+      await _load();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تم حذف $count من البيانات التجريبية.')),
+        );
+      }
+    } catch (e) {
+      _showError(e.toString());
+    }
+  }
+
   void _showError(String text) {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -140,6 +189,24 @@ class _AdminPageState extends State<AdminPage> {
               MaterialPageRoute(builder: (_) => const PaidAdsPage()),
             ),
             icon: const Icon(Icons.campaign_outlined, color: adminTeal),
+          ),
+          PopupMenuButton<String>(
+            tooltip: 'البيانات التجريبية',
+            icon: const Icon(Icons.science_outlined, color: adminTeal),
+            onSelected: (value) async {
+              if (value == 'create') await _createDemo();
+              if (value == 'delete') await _deleteDemo();
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(
+                value: 'create',
+                child: Text('إضافة بيانات تجريبية'),
+              ),
+              PopupMenuItem(
+                value: 'delete',
+                child: Text('حذف البيانات التجريبية'),
+              ),
+            ],
           ),
           IconButton(
             onPressed: _load,
@@ -323,6 +390,15 @@ class _AdminPropertyTile extends StatelessWidget {
                   const Text(
                     'مخفي عن الزوار',
                     style: TextStyle(color: Colors.orange, fontSize: 12),
+                  ),
+                if (property.isDemo)
+                  const Text(
+                    'بيانات تجريبية',
+                    style: TextStyle(
+                      color: Colors.deepPurple,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
               ],
             ),

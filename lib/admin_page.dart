@@ -157,7 +157,11 @@ class _AdminPageState extends State<AdminPage> {
 
   void _showError(String text) {
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+      final message = text.startsWith('Exception: ')
+          ? text.substring('Exception: '.length)
+          : text;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 

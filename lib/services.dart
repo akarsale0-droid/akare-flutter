@@ -333,13 +333,31 @@ Future<void> deleteProperty(String id) async {
   } catch (_) {}
 }
 
+Exception _demoMigrationRequired(Object error) {
+  if (error is PostgrestException &&
+      (error.code == '42703' ||
+          error.code == 'PGRST204' ||
+          error.message.contains('is_demo'))) {
+    return Exception(
+      'ميزة البيانات التجريبية غير مفعلة في قاعدة البيانات. طبّق ملف '
+      'supabase/migrations/20261207_demo_properties.sql في Supabase SQL Editor ثم أعد المحاولة.',
+    );
+  }
+  return Exception(error.toString());
+}
+
 Future<int> createDemoProperties() async {
-  final existing = await supabase
-      .from('properties')
-      .select('id')
-      .eq('is_demo', true)
-      .limit(1);
-  if ((existing as List).isNotEmpty) {
+  List<dynamic> existing;
+  try {
+    existing = await supabase
+        .from('properties')
+        .select('id')
+        .eq('is_demo', true)
+        .limit(1);
+  } catch (error) {
+    throw _demoMigrationRequired(error);
+  }
+  if (existing.isNotEmpty) {
     throw Exception(
       'البيانات التجريبية موجودة مسبقًا. احذفها أولًا ثم أعد الإنشاء.',
     );
@@ -419,20 +437,28 @@ Future<int> createDemoProperties() async {
       'is_demo': true,
     },
   ];
-  await supabase.from('properties').insert(demoRows);
+  try {
+    await supabase.from('properties').insert(demoRows);
+  } catch (error) {
+    throw _demoMigrationRequired(error);
+  }
   return demoRows.length;
 }
 
 Future<int> deleteDemoProperties() async {
-  final rows = await supabase
-      .from('properties')
-      .select('id')
-      .eq('is_demo', true);
-  final ids = (rows as List)
-      .map((row) => (row as Map)['id'] as String)
-      .toList();
+  List<dynamic> rows;
+  try {
+    rows = await supabase.from('properties').select('id').eq('is_demo', true);
+  } catch (error) {
+    throw _demoMigrationRequired(error);
+  }
+  final ids = rows.map((row) => (row as Map)['id'] as String).toList();
   if (ids.isNotEmpty) {
-    await supabase.from('properties').delete().inFilter('id', ids);
+    try {
+      await supabase.from('properties').delete().inFilter('id', ids);
+    } catch (error) {
+      throw _demoMigrationRequired(error);
+    }
   }
   return ids.length;
 }

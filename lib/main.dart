@@ -828,7 +828,7 @@ class _PaidAdsStripState extends State<_PaidAdsStrip> {
                                 textAlign: TextAlign.right,
                                 style: const TextStyle(
                                   color: ink,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.normal,
                                 ),
                               ),
                               if ((ad.description ?? '').isNotEmpty)
@@ -839,6 +839,7 @@ class _PaidAdsStripState extends State<_PaidAdsStrip> {
                                   style: const TextStyle(
                                     fontSize: 11,
                                     color: Color(0xff58736d),
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               const SizedBox(height: 5),

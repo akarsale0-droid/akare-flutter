@@ -294,21 +294,11 @@ class _PaidAdDialogState extends State<_PaidAdDialog> {
           children: [
             TextField(
               controller: title,
-              style: const TextStyle(fontWeight: FontWeight.normal),
-              decoration: const InputDecoration(
-                labelText: 'عنوان الإعلان *',
-                labelStyle: TextStyle(fontWeight: FontWeight.normal),
-                floatingLabelStyle: TextStyle(fontWeight: FontWeight.normal),
-              ),
+              decoration: const InputDecoration(labelText: 'عنوان الإعلان *'),
             ),
             TextField(
               controller: description,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-              decoration: const InputDecoration(
-                labelText: 'وصف مختصر',
-                labelStyle: TextStyle(fontWeight: FontWeight.bold),
-                floatingLabelStyle: TextStyle(fontWeight: FontWeight.bold),
-              ),
+              decoration: const InputDecoration(labelText: 'وصف مختصر'),
             ),
             Align(
               alignment: Alignment.centerRight,

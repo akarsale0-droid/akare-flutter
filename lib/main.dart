@@ -821,16 +821,6 @@ class _PaidAdsStripState extends State<_PaidAdsStrip> {
                                 ),
                               ),
                               const SizedBox(height: 4),
-                              Text(
-                                ad.title,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.right,
-                                style: const TextStyle(
-                                  color: ink,
-                                  fontWeight: FontWeight.normal,
-                                ),
-                              ),
                               if ((ad.description ?? '').isNotEmpty)
                                 Text(
                                   ad.description!,
@@ -842,6 +832,16 @@ class _PaidAdsStripState extends State<_PaidAdsStrip> {
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
+                              Text(
+                                ad.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.right,
+                                style: const TextStyle(
+                                  color: ink,
+                                  fontWeight: FontWeight.normal,
+                                ),
+                              ),
                               const SizedBox(height: 5),
                               Text(
                                 'تواصل عبر ${platformLabel(ad.platform)}',

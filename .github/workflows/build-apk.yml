@@ -41,6 +41,43 @@ jobs:
       - name: Analyze Dart and Flutter sources
         run: flutter analyze --no-fatal-infos
 
+      - name: Validate and export app version
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          PUBSPEC_VERSION=$(awk '/^version:/ {print $2}' pubspec.yaml)
+          PUBSPEC_NAME="${PUBSPEC_VERSION%%+*}"
+          PUBSPEC_CODE="${PUBSPEC_VERSION##*+}"
+
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            if [[ ! "${GITHUB_REF_NAME}" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+              echo "Invalid release tag: ${GITHUB_REF_NAME}"
+              echo "Expected format: v1.0.6"
+              exit 1
+            fi
+
+            TAG_VERSION="${BASH_REMATCH[1]}"
+
+            if [[ "$TAG_VERSION" != "$PUBSPEC_NAME" ]]; then
+              echo "Version mismatch:"
+              echo "pubspec.yaml: $PUBSPEC_NAME"
+              echo "Git tag:       $TAG_VERSION"
+              echo "Update pubspec.yaml before creating the release tag."
+              exit 1
+            fi
+
+            APP_VERSION="$TAG_VERSION"
+            APP_BUILD_NUMBER="${GITHUB_RUN_NUMBER}"
+          else
+            APP_VERSION="$PUBSPEC_NAME"
+            APP_BUILD_NUMBER="$PUBSPEC_CODE"
+          fi
+
+          echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
+          echo "APP_BUILD_NUMBER=$APP_BUILD_NUMBER" >> "$GITHUB_ENV"
+          echo "Building version: $APP_VERSION+$APP_BUILD_NUMBER"
+
       - name: Build split-per-ABI release APKs
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -49,6 +86,8 @@ jobs:
           CLOUDINARY_UPLOAD_PRESET: ${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
         run: |
           flutter build apk --release --split-per-abi \
+            --build-name="$APP_VERSION" \
+            --build-number="$APP_BUILD_NUMBER" \
             --no-tree-shake-icons \
             --no-shrink \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
@@ -95,6 +134,8 @@ jobs:
           CLOUDINARY_UPLOAD_PRESET: ${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
         run: |
           flutter build apk --release \
+            --build-name="$APP_VERSION" \
+            --build-number="$APP_BUILD_NUMBER" \
             --no-tree-shake-icons \
             --no-shrink \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \

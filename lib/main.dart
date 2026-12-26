@@ -35,6 +35,7 @@ const supabaseAnonKey = String.fromEnvironment(
 const authRedirectUri = 'aqarak://auth-callback';
 bool supabaseInitialized = false;
 String? supabaseInitializationError;
+Future<void> supabaseReady = Future<void>.value();
 
 String friendlyNetworkError(Object error) {
   final details = error.toString().toLowerCase();
@@ -126,8 +127,9 @@ String propertyCardSummary(Property property) =>
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  supabaseReady = _initializeSupabase();
+  unawaited(supabaseReady);
   runApp(const AqaratApp());
-  unawaited(_initializeSupabase());
 }
 
 Future<void> _initializeSupabase() async {
@@ -173,9 +175,7 @@ class _AqaratAppState extends State<AqaratApp> {
   }
 
   Future<void> _waitForSupabase() async {
-    for (var attempt = 0; attempt < 32 && !supabaseInitialized; attempt++) {
-      await Future<void>.delayed(const Duration(milliseconds: 250));
-    }
+    await supabaseReady;
     if (!mounted || !supabaseInitialized) return;
     _authStateSubscription = supabase.auth.onAuthStateChange.listen((state) {
       if (state.event == AuthChangeEvent.passwordRecovery) {
@@ -315,11 +315,16 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    if (configured) {
-      _loadProfile();
-      _load();
-      _loadPaidAds();
-    }
+    unawaited(_startInitialLoad());
+  }
+
+  Future<void> _startInitialLoad() async {
+    await supabaseReady;
+    if (!mounted || !configured) return;
+    await Future.wait([
+      _loadProfile(),
+      _load(),
+    ]);
   }
 
   Future<void> _loadProfile() async {

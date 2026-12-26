@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'models.dart';
 import 'services.dart';
+import 'app_update.dart';
 import 'app_network_image.dart';
 import 'admin_page.dart';
 
@@ -158,6 +159,7 @@ class _AqaratAppState extends State<AqaratApp> {
   StreamSubscription<dynamic>? _authStateSubscription;
   bool darkMode = false;
   bool _recoveryPageOpen = false;
+  bool _updateDialogOpen = false;
 
   @override
   void initState() {
@@ -169,6 +171,7 @@ class _AqaratAppState extends State<AqaratApp> {
           _openPasswordRecovery();
         }
       });
+      _scheduleUpdateCheck();
     } else {
       unawaited(_waitForSupabase());
     }
@@ -183,6 +186,21 @@ class _AqaratAppState extends State<AqaratApp> {
       }
     });
     setState(() {});
+    _scheduleUpdateCheck();
+  }
+
+  void _scheduleUpdateCheck() {
+    if (_updateDialogOpen) return;
+    _updateDialogOpen = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final navigatorContext = _navigatorKey.currentContext;
+      if (!mounted || navigatorContext == null) {
+        _updateDialogOpen = false;
+        return;
+      }
+      await const AppUpdateService().showUpdateIfAvailable(navigatorContext);
+      _updateDialogOpen = false;
+    });
   }
 
   void _openPasswordRecovery() {

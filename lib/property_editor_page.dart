@@ -116,6 +116,10 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
     if (!formKey.currentState!.validate()) return;
     final enteredPrice = price.text.trim();
     final numericPrice = num.tryParse(enteredPrice.replaceAll(',', ''));
+    if (numericPrice != null && numericPrice < 0) {
+      setState(() => error = 'السعر لا يمكن أن يكون رقمًا سالبًا.');
+      return;
+    }
     final priceLabel = numericPrice == null ? enteredPrice : null;
     setState(() {
       saving = true;
@@ -232,9 +236,19 @@ class _PropertyEditorPageState extends State<PropertyEditorPage> {
                         'السعر أو عبارة السعر',
                         hintText: 'مثال: 125,000 أو السعر عند التواصل',
                       ),
-                      validator: (v) => (v ?? '').trim().isEmpty
-                          ? 'أدخل السعر أو اكتب: السعر عند التواصل'
-                          : null,
+                      validator: (v) {
+                        final value = (v ?? '').trim();
+                        if (value.isEmpty) {
+                          return 'أدخل السعر أو اكتب: السعر عند التواصل';
+                        }
+                        final numericValue = num.tryParse(
+                          value.replaceAll(',', ''),
+                        );
+                        if (numericValue != null && numericValue < 0) {
+                          return 'السعر لا يمكن أن يكون رقمًا سالبًا';
+                        }
+                        return null;
+                      },
                     ),
                   ),
                   const SizedBox(width: 10),

@@ -126,6 +126,16 @@ String propertyTypeLabel(String value) => switch (value) {
 String propertyCardSummary(Property property) =>
     property.description?.trim().replaceAll(RegExp(r'\s+'), ' ') ?? '';
 
+String syriaWhatsAppNumber(String value) {
+  var digits = value.replaceAll(RegExp(r'[^0-9]'), '');
+  if (digits.startsWith('00')) digits = digits.substring(2);
+  if (digits.startsWith('0')) digits = '963${digits.substring(1)}';
+  if (!digits.startsWith('963') && digits.startsWith('9')) {
+    digits = '963$digits';
+  }
+  return digits;
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   supabaseReady = _initializeSupabase();
@@ -1113,9 +1123,9 @@ class _DesignerCredit extends StatelessWidget {
             label: const Text('kenan.awad@gmail.com'),
           ),
           TextButton.icon(
-            onPressed: () => _open(Uri.parse('https://wa.me/00963957372006')),
+            onPressed: () => _open(Uri.parse('https://wa.me/963957372006')),
             icon: const Icon(Icons.chat_outlined, color: teal),
-            label: const Text('واتساب: 00963957372006'),
+            label: const Text('واتساب: 0957372006'),
           ),
         ],
       ),
@@ -1574,7 +1584,7 @@ class _PropertyPageState extends State<PropertyPage> {
     }
     final digits = phone.replaceAll(RegExp(r'[^0-9+]'), '');
     final target = scheme == 'whatsapp'
-        ? Uri.parse('https://wa.me/${digits.replaceFirst('+', '')}')
+        ? Uri.parse('https://wa.me/${syriaWhatsAppNumber(digits)}')
         : Uri.parse('tel:$digits');
     if (!await launchUrl(target, mode: LaunchMode.externalApplication)) {
       setState(() => message = 'تعذر فتح تطبيق التواصل على الجهاز.');

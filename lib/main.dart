@@ -126,6 +126,31 @@ String propertyTypeLabel(String value) => switch (value) {
 String propertyCardSummary(Property property) =>
     property.description?.trim().replaceAll(RegExp(r'\s+'), ' ') ?? '';
 
+/// رابط المشاركة العام للمنشور. يمكن تغيير النطاق عند تجهيز صفحة المعاينة
+/// العامة، بينما يبقى معرّف العقار ثابتًا ولا يتم نسخ بياناته داخل الرابط.
+const propertyShareBaseUrl = 'https://akaraqana.com/property';
+
+String propertyShareUrl(Property property) =>
+    '$propertyShareBaseUrl/${Uri.encodeComponent(property.id)}';
+
+String propertyShareText(Property property) {
+  final location = property.city?.trim();
+  final area = property.area == null
+      ? null
+      : '${property.area!.toStringAsFixed(0)} م²';
+  final deal = property.type == DealType.rent ? 'إيجار' : 'بيع';
+  return [
+    '${propertyTypeLabel(property.propertyType)} $deal: ${property.title}',
+    if (location != null && location.isNotEmpty) 'الموقع: $location',
+    if (area != null) 'المساحة: $area',
+    'السعر: ${formatPropertyPrice(property)}',
+    'النوع: ${propertyTypeLabel(property.propertyType)}',
+    '',
+    'شاهد التفاصيل والصور:',
+    propertyShareUrl(property),
+  ].join('\n');
+}
+
 String syriaWhatsAppNumber(String value) {
   var digits = value.replaceAll(RegExp(r'[^0-9]'), '');
   if (digits.startsWith('00')) digits = digits.substring(2);
@@ -349,10 +374,7 @@ class _HomePageState extends State<HomePage> {
   Future<void> _startInitialLoad() async {
     await supabaseReady;
     if (!mounted || !configured) return;
-    await Future.wait([
-      _loadProfile(),
-      _load(),
-    ]);
+    await Future.wait([_loadProfile(), _load()]);
   }
 
   Future<void> _loadProfile() async {
@@ -717,8 +739,9 @@ class _HomePageState extends State<HomePage> {
             onPressed: _openAuth,
             style: TextButton.styleFrom(
               foregroundColor: Theme.of(context).colorScheme.primary,
-              backgroundColor:
-                  Theme.of(context).colorScheme.surfaceContainerHighest,
+              backgroundColor: Theme.of(context)
+                  .colorScheme
+                  .surfaceContainerHighest,
               padding: const EdgeInsets.symmetric(horizontal: 11),
               minimumSize: const Size(0, 40),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -1607,16 +1630,9 @@ class _PropertyPageState extends State<PropertyPage> {
   }
 
   Future<void> _shareProperty() async {
-    final p = widget.property;
-    final text = [
-      p.title,
-      'السعر: ${formatPropertyPrice(p)}',
-      'النوع: ${p.propertyType}',
-      if (p.city != null) 'المدينة: ${p.city}',
-      if (p.contactPhone != null) 'التواصل: ${p.contactPhone}',
-      'https://akzpiodzpkerdnccwlhw.supabase.co',
-    ].join('\n');
-    await SharePlus.instance.share(ShareParams(text: text));
+    await SharePlus.instance.share(
+      ShareParams(text: propertyShareText(widget.property)),
+    );
   }
 
   Future<void> _reportComment(PropertyComment item) async {

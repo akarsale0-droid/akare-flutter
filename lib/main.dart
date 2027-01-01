@@ -869,22 +869,39 @@ class _HomePageState extends State<HomePage> {
               message: 'جرّب تغيير كلمات البحث أو نوع العرض.',
             ),
           if (configured && !loading && error.isEmpty)
-            ...properties.map(
-              (property) => PropertyCard(
-                property: property,
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => PropertyPage(property: property),
-                  ),
-                ),
-                isFavorite: localFavorites.contains(property.id),
-                onFavorite: () => setState(() {
-                  if (!localFavorites.add(property.id)) {
-                    localFavorites.remove(property.id);
-                  }
-                }),
-              ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final columns = constraints.maxWidth >= 620 ? 3 : 2;
+                final gap = 12.0;
+                final cardWidth =
+                    (constraints.maxWidth - gap * (columns - 1)) / columns;
+                return Wrap(
+                  spacing: gap,
+                  runSpacing: gap,
+                  children: properties
+                      .map(
+                        (property) => SizedBox(
+                          width: cardWidth,
+                          child: PropertyCard(
+                            property: property,
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => PropertyPage(property: property),
+                              ),
+                            ),
+                            isFavorite: localFavorites.contains(property.id),
+                            onFavorite: () => setState(() {
+                              if (!localFavorites.add(property.id)) {
+                                localFavorites.remove(property.id);
+                              }
+                            }),
+                          ),
+                        ),
+                      )
+                      .toList(),
+                );
+              },
             ),
           const SizedBox(height: 18),
           const _DesignerCredit(),
@@ -1170,211 +1187,83 @@ class PropertyCard extends StatelessWidget {
   final VoidCallback? onFavorite;
 
   @override
-  Widget build(BuildContext context) => Card(
-    margin: const EdgeInsets.only(bottom: 10),
-    color: Theme.of(context).cardColor,
-    elevation: 0,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(18),
-      side: BorderSide(color: Theme.of(context).dividerColor),
-    ),
-    child: InkWell(
-      borderRadius: BorderRadius.circular(18),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(10),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final deal = property.type == DealType.rent ? 'إيجار' : 'بيع';
+    final details = [
+      if (property.city?.trim().isNotEmpty == true) property.city!.trim(),
+      if (property.area != null) '${property.area!.toStringAsFixed(0)} م²',
+      if (property.rooms != null) '${property.rooms} غرف',
+    ].join(' • ');
+    final featured = property.isFeatured || property.oldPrice != null;
+
+    return Card(
+      margin: EdgeInsets.zero,
+      color: theme.cardColor,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(17),
+        side: BorderSide(color: theme.dividerColor),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+            AspectRatio(
+              aspectRatio: 1.12,
+              child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  Align(
-                    alignment: Alignment.centerRight,
+                  property.images.isEmpty
+                      ? ColoredBox(
+                          color: theme.colorScheme.surfaceContainerHighest,
+                          child: Icon(
+                            Icons.home_work_outlined,
+                            color: teal,
+                            size: 40,
+                          ),
+                        )
+                      : AppNetworkImage(
+                          url: property.images.first,
+                          preferThumbnail: true,
+                          fit: BoxFit.cover,
+                          cacheWidth: 480,
+                        ),
+                  Positioned(
+                    top: 8,
+                    right: 8,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(8),
+                        color: featured ? gold : teal,
+                        borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
-                        propertyTypeLabel(property.propertyType),
+                        featured ? 'مميز' : propertyTypeLabel(property.propertyType),
                         style: const TextStyle(
-                          color: teal,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    formatPropertyPrice(property),
-                    textDirection: .rtl,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      height: 1.2,
-                      color: teal,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  if (property.oldPrice != null)
-                    Text(
-                      formatPrice(property.oldPrice!, property.currency),
-                      style: const TextStyle(
-                        color: Color(0xff788783),
-                        decoration: TextDecoration.lineThrough,
-                        fontSize: 11,
-                      ),
-                    ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${property.city ?? 'غير محدد'} • '
-                    '${property.type == DealType.rent ? 'إيجار' : 'بيع'}'
-                    '${property.area != null ? ' • ${property.area!.toStringAsFixed(0)} م²' : ''}'
-                    '${property.rooms != null ? ' • ${property.rooms} غرف' : ''}',
-                    textDirection: .rtl,
-                    textAlign: TextAlign.right,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xff66736f),
-                      fontSize: 12.5,
-                      height: 1.35,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '${property.viewsCount}',
-                        style: const TextStyle(
-                          color: Color(0xff66736f),
-                          fontSize: 12,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      const Icon(
-                        Icons.visibility_outlined,
-                        size: 15,
-                        color: Color(0xff66736f),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    property.title,
-                    textDirection: .rtl,
-                    textAlign: TextAlign.right,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      height: 1.25,
-                      fontWeight: FontWeight.w700,
-                      color: ink,
-                    ),
-                  ),
-                  if (propertyCardSummary(property).isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      propertyCardSummary(property),
-                      textDirection: .rtl,
-                      textAlign: TextAlign.right,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xff66736f),
-                        fontSize: 12,
-                        height: 1.25,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 5),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: property.isFeatured || property.oldPrice != null
-                            ? gold.withAlpha(42)
-                            : Theme.of(context)
-                                  .colorScheme
-                                  .surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        offerLabel(property),
-                        style: TextStyle(
+                          color: Colors.white,
                           fontSize: 10,
-                          color:
-                              property.isFeatured || property.oldPrice != null
-                              ? gold
-                              : teal,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 10),
-            SizedBox(
-              width: 132,
-              height: 112,
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
-                      child: property.images.isEmpty
-                          ? ColoredBox(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .surfaceContainerHighest,
-                              child: Icon(
-                                Icons.home_work_outlined,
-                                color: teal,
-                                size: 34,
-                              ),
-                            )
-                          : AppNetworkImage(
-                              url: property.images.first,
-                              preferThumbnail: true,
-                              fit: BoxFit.cover,
-                              cacheWidth: 264,
-                            ),
                     ),
                   ),
                   Positioned(
-                    top: 4,
-                    right: 4,
+                    top: 7,
+                    left: 7,
                     child: Material(
-                      color: Theme.of(context).cardColor.withAlpha(235),
+                      color: theme.cardColor.withAlpha(235),
                       shape: const CircleBorder(),
                       child: IconButton(
-                        tooltip: isFavorite
-                            ? 'إزالة من المفضلة'
-                            : 'إضافة إلى المفضلة',
+                        tooltip: isFavorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة',
                         onPressed: onFavorite,
-                        iconSize: 20,
-                        constraints: const BoxConstraints.tightFor(
-                          width: 40,
-                          height: 40,
-                        ),
+                        iconSize: 19,
+                        constraints: const BoxConstraints.tightFor(width: 38, height: 38),
                         padding: EdgeInsets.zero,
                         icon: Icon(
                           isFavorite ? Icons.favorite : Icons.favorite_border,
@@ -1383,14 +1272,104 @@ class PropertyCard extends StatelessWidget {
                       ),
                     ),
                   ),
+                  Positioned(
+                    bottom: 8,
+                    left: 8,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Colors.black.withAlpha(145),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+                        child: Text(
+                          deal,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 9, 10, 11),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    property.title,
+                    textDirection: TextDirection.rtl,
+                    textAlign: TextAlign.right,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      height: 1.35,
+                      fontWeight: FontWeight.w800,
+                      color: ink,
+                    ),
+                  ),
+                  if (details.isNotEmpty) ...[
+                    const SizedBox(height: 5),
+                    Text(
+                      details,
+                      textDirection: TextDirection.rtl,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xff66736f),
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 7),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      formatPropertyPrice(property),
+                      textDirection: TextDirection.rtl,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        height: 1.2,
+                        color: teal,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Text(
+                        '${property.viewsCount}',
+                        style: const TextStyle(
+                          color: Color(0xff66736f),
+                          fontSize: 11,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.visibility_outlined,
+                        size: 14,
+                        color: Color(0xff66736f),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
           ],
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class FavoritesPage extends StatefulWidget {

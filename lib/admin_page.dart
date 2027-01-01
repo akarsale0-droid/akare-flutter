@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'app_network_image.dart';
 import 'models.dart';
@@ -269,12 +270,40 @@ class _AdminPageState extends State<AdminPage> {
                       onDelete: () => _remove(p),
                       onToggleSold: () => _toggleSold(p),
                       onTogglePublished: () => _togglePublished(p),
+                      onNotifyPublisher: () => _notifyPublisher(p),
                     ),
                   ),
                 ],
               ),
             ),
     );
+  }
+
+  Future<void> _notifyPublisher(Property property) async {
+    final rawPhone = property.contactPhone?.trim() ?? '';
+    if (rawPhone.isEmpty) {
+      _showError('لا يوجد رقم واتساب محفوظ لهذا العقار.');
+      return;
+    }
+    var phone = rawPhone.replaceAll(RegExp(r'[^0-9]'), '');
+    if (phone.startsWith('00')) phone = phone.substring(2);
+    if (phone.startsWith('0')) phone = '963${phone.substring(1)}';
+    if (!phone.startsWith('963') && phone.startsWith('9')) phone = '963$phone';
+    final propertyUrl =
+        'https://akaraqana.com/property/${Uri.encodeComponent(property.id)}';
+    final message = [
+      'مرحبًا، تمت الموافقة على نشر عقارك في «عقارك عنا».',
+      '',
+      'العقار: ${property.title}',
+      'يمكنك مشاهدة الإعلان من الرابط التالي:',
+      propertyUrl,
+    ].join('\n');
+    final whatsapp = Uri.parse(
+      'https://wa.me/$phone?text=${Uri.encodeQueryComponent(message)}',
+    );
+    if (!await launchUrl(whatsapp, mode: LaunchMode.externalApplication)) {
+      _showError('تعذر فتح واتساب على الجهاز.');
+    }
   }
 }
 
@@ -343,12 +372,14 @@ class _AdminPropertyTile extends StatelessWidget {
     required this.onDelete,
     required this.onToggleSold,
     required this.onTogglePublished,
+    required this.onNotifyPublisher,
   });
   final Property property;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final VoidCallback onToggleSold;
   final VoidCallback onTogglePublished;
+  final VoidCallback onNotifyPublisher;
 
   @override
   Widget build(BuildContext context) => Card(
@@ -444,6 +475,7 @@ class _AdminPropertyTile extends StatelessWidget {
               if (value == 'delete') onDelete();
               if (value == 'sold') onToggleSold();
               if (value == 'published') onTogglePublished();
+              if (value == 'notify') onNotifyPublisher();
             },
             itemBuilder: (_) => [
               const PopupMenuItem(value: 'edit', child: Text('تعديل')),
@@ -459,6 +491,11 @@ class _AdminPropertyTile extends StatelessWidget {
                   property.isPublished ? 'إخفاء عن الزوار' : 'إظهار للزوار',
                 ),
               ),
+              if (property.isPublished)
+                const PopupMenuItem(
+                  value: 'notify',
+                  child: Text('إبلاغ المعلن عبر واتساب'),
+                ),
               const PopupMenuDivider(),
               const PopupMenuItem(
                 value: 'delete',

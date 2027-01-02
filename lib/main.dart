@@ -1303,7 +1303,7 @@ class PropertyCard extends StatelessWidget {
                 children: [
                   Text(
                     property.title,
-                    textDirection: TextDirection.rtl,
+                    textDirection: .rtl,
                     textAlign: TextAlign.right,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -1318,7 +1318,7 @@ class PropertyCard extends StatelessWidget {
                     const SizedBox(height: 5),
                     Text(
                       details,
-                      textDirection: TextDirection.rtl,
+                      textDirection: .rtl,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -1332,7 +1332,7 @@ class PropertyCard extends StatelessWidget {
                     alignment: Alignment.centerRight,
                     child: Text(
                       formatPropertyPrice(property),
-                      textDirection: TextDirection.rtl,
+                      textDirection: .rtl,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(

@@ -13,6 +13,7 @@ import 'services.dart';
 import 'app_update.dart';
 import 'app_network_image.dart';
 import 'admin_page.dart';
+import 'add_property_page.dart';
 
 const teal = Color(0xff0f6658);
 const gold = Color(0xffd6b66a);
@@ -542,15 +543,11 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _openAddProperty() async {
-    final uri = Uri.parse(
-      'https://akaraqana-wwcbunn2.manus.space/add-property',
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const AddPropertyPage()),
     );
-    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!opened && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذر فتح نموذج إضافة العقار.')),
-      );
-    }
+    if (mounted) _load();
   }
 
   Future<void> _openFilters() async {
@@ -682,11 +679,6 @@ class _HomePageState extends State<HomePage> {
       ),
       actions: [
         IconButton(
-          tooltip: 'أضف عقارك',
-          onPressed: _openAddProperty,
-          icon: const Icon(Icons.add_home_work_outlined, color: teal),
-        ),
-        IconButton(
           tooltip: 'المفضلة',
           onPressed: () async {
             await Navigator.push(
@@ -778,10 +770,12 @@ class _HomePageState extends State<HomePage> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(18, 8, 18, 32),
         children: [
-          if (paidAds.isNotEmpty) ...[
-            _PaidAdsStrip(ads: paidAds, onTap: _openPaidAd),
-            const SizedBox(height: 16),
-          ],
+          _PaidAdsStrip(
+            ads: paidAds,
+            onTap: _openPaidAd,
+            onAddProperty: _openAddProperty,
+          ),
+          const SizedBox(height: 16),
           TextField(
             controller: search,
             textInputAction: TextInputAction.search,
@@ -929,9 +923,14 @@ class _HomePageState extends State<HomePage> {
 }
 
 class _PaidAdsStrip extends StatefulWidget {
-  const _PaidAdsStrip({required this.ads, required this.onTap});
+  const _PaidAdsStrip({
+    required this.ads,
+    required this.onTap,
+    required this.onAddProperty,
+  });
   final List<PaidAd> ads;
   final ValueChanged<PaidAd> onTap;
+  final VoidCallback onAddProperty;
 
   @override
   State<_PaidAdsStrip> createState() => _PaidAdsStripState();
@@ -1007,18 +1006,35 @@ class _PaidAdsStripState extends State<_PaidAdsStrip> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          const Text(
-            'إعلانات مميزة',
-            style: TextStyle(
-              color: ink,
-              fontWeight: FontWeight.w800,
-              fontSize: 16,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'إعلانات مميزة',
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                  color: ink,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 16,
+                ),
+              ),
+              TextButton.icon(
+                onPressed: widget.onAddProperty,
+                icon: const Icon(Icons.add, size: 18, color: teal),
+                label: const Text('إضافة عقار'),
+                style: TextButton.styleFrom(
+                  foregroundColor: teal,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  minimumSize: const Size(0, 36),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 8),
-          SizedBox(
-            height: 88,
-            child: ListView.separated(
+          if (widget.ads.isNotEmpty)
+            SizedBox(
+              height: 88,
+              child: ListView.separated(
               scrollDirection: Axis.horizontal,
               reverse: false,
               controller: controller,
@@ -1108,8 +1124,8 @@ class _PaidAdsStripState extends State<_PaidAdsStrip> {
                   ),
                 );
               },
+              ),
             ),
-          ),
         ],
       );
     },

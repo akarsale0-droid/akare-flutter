@@ -12,6 +12,41 @@ import 'cloudinary_upload.dart';
 
 SupabaseClient get supabase => Supabase.instance.client;
 
+Future<String> submitPropertyRequest({
+  required String title,
+  required num price,
+  String? priceLabel,
+  String? city,
+  num? area,
+  int? rooms,
+  required String type,
+  required String propertyType,
+  String? description,
+  String? contactPhone,
+  List<String> images = const [],
+}) async {
+  final result = await supabase.rpc(
+    'submit_property_request',
+    params: {
+      'p_title': title.trim(),
+      'p_price': price,
+      'p_price_label': priceLabel?.trim().isEmpty == true ? null : priceLabel?.trim(),
+      'p_city': city?.trim().isEmpty == true ? null : city?.trim(),
+      'p_area': area,
+      'p_rooms': rooms,
+      'p_type': type,
+      'p_property_type': propertyType,
+      'p_description': description?.trim().isEmpty == true ? null : description?.trim(),
+      'p_contact_phone': contactPhone?.trim().isEmpty == true ? null : contactPhone?.trim(),
+      'p_images': images,
+    },
+  );
+  if (result is! String || result.isEmpty) {
+    throw Exception('تعذر إرسال طلب العقار.');
+  }
+  return result;
+}
+
 Future<List<Property>> fetchProperties({
   String? query,
   DealType? type,

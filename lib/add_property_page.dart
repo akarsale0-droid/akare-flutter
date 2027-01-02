@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'models.dart';
 import 'services.dart';
 
 class AddPropertyPage extends StatefulWidget {
@@ -77,7 +76,8 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
       );
       if (mounted) Navigator.pop(context, true);
     } catch (error) {
-      _showError(friendlyNetworkError(error));
+      final message = error.toString().replaceFirst('Exception: ', '');
+      _showError(message);
     } finally {
       if (mounted) setState(() => submitting = false);
     }

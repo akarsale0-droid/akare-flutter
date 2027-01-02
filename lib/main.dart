@@ -541,6 +541,18 @@ class _HomePageState extends State<HomePage> {
     _loadProfile();
   }
 
+  Future<void> _openAddProperty() async {
+    final uri = Uri.parse(
+      'https://akaraqana-wwcbunn2.manus.space/add-property',
+    );
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تعذر فتح نموذج إضافة العقار.')),
+      );
+    }
+  }
+
   Future<void> _openFilters() async {
     final minPriceController = TextEditingController(
       text: minPrice?.toString() ?? '',
@@ -669,6 +681,11 @@ class _HomePageState extends State<HomePage> {
         style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: ink),
       ),
       actions: [
+        IconButton(
+          tooltip: 'أضف عقارك',
+          onPressed: _openAddProperty,
+          icon: const Icon(Icons.add_home_work_outlined, color: teal),
+        ),
         IconButton(
           tooltip: 'المفضلة',
           onPressed: () async {
